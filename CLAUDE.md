@@ -14,9 +14,11 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
 ## Yapay zeka
 - Tüm AI çağrıları `api/ai.ts` (Vercel sunucu fonksiyonu) üzerinden Claude API'ye gider; anahtar tarayıcıya inmez.
 - Ortam değişkenleri (Vercel): `ANTHROPIC_API_KEY` (zorunlu), `CLAUDE_MODEL`, `ALLOWED_ORIGINS` (isteğe bağlı).
-- **Şu an anahtar tanımlı değil** (kullanıcı ücretsiz ilerlemek istedi). `GET /api/ai` → `{enabled:false}` döner;
-  Beslenme'deki 📷 Fotoğraf sekmesi bu yüzden gizli, Analizler yerel yedek analizi gösterir.
-- Görevler: `health-analysis`, `food-photo`. İstemci tarafı: `src/services/aiService.ts`.
+- Anahtar Vercel'de tanımlı (kullanıcı 5 $ kredi yükledi, otomatik yükleme kapalı). Anahtar yoksa `GET /api/ai` → `{enabled:false}`,
+  Fotoğraf sekmesi gizlenir, Analizler yerel yedek analizi gösterir.
+- Görevler: `health-analysis`, `food-photo` (fotoğraf + isteğe bağlı açıklama; model önce referans nesnelerle gram hesaplar).
+  Kişisel porsiyon hafızası `NutritionSettings.portionMemory` (foodId → katsayı); yalnızca kase/tabak gibi hacimli porsiyonlarda,
+  açıklama yazılmadığında öğrenilir/uygulanır (`learnPortions`). Fotoğrafla eklenen öğün `MealEntry.source = 'photo'`. İstemci tarafı: `src/services/aiService.ts`.
 - `npm run dev` `/api` fonksiyonlarını çalıştırmaz; AI'yi yerelde denemek için `npx vercel dev`.
 
 ## Veri yolları (Firestore)

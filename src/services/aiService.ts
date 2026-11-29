@@ -77,14 +77,16 @@ export interface PhotoFoodItem {
   carbs: number;
   fat: number;
   confidence?: 'yüksek' | 'orta' | 'düşük';
+  grams?: number;
 }
 
 export async function analyzeFoodPhoto(
   image: string,
   mediaType: string,
   catalog: string[],
+  description?: string,
 ): Promise<{ items: PhotoFoodItem[]; note?: string }> {
-  return postAI({ task: 'food-photo', image, mediaType, catalog });
+  return postAI({ task: 'food-photo', image, mediaType, catalog, description: description?.trim() || undefined });
 }
 
 // Fotoğrafı en uzun kenarı maxSize olacak şekilde küçültüp JPEG base64'e çevirir.
