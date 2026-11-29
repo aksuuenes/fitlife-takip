@@ -67,6 +67,15 @@ export function servingsText(servings: number, unit: string | undefined, portion
   return servings === 1 ? portion : `${n} × ${portion}`;
 }
 
+/** Porsiyon metnindeki gramı/ml'yi bulur ("1 adet (≈250 g)" → 250 g). Karışık birimde null. */
+export function portionAmount(portion: string): { value: number; unit: 'g' | 'ml' } | null {
+  const matches = [...portion.matchAll(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/g)];
+  if (matches.length === 0) return null;
+  const unit = matches[0][2] as 'g' | 'ml';
+  if (matches.some(m => m[2] !== unit)) return null;
+  return { value: matches.reduce((sum, m) => sum + Number(m[1].replace(',', '.')), 0), unit };
+}
+
 export const TURKISH_FOODS: FoodItem[] = [
   // Kahvaltılık
   f('yumurta-haslanmis', 'Haşlanmış yumurta', '1 adet (50 g)', 78, 6.3, 0.6, 5.3, 'kahvaltilik', 'adet'),

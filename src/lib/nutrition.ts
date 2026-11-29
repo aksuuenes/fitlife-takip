@@ -20,7 +20,28 @@ export interface NutritionSettings {
   targetWeight?: number | null; // hedef kilo
   weeklyRate?: number; // haftalık değişim hızı (kg)
   startWeight?: number | null; // hedef koyulduğundaki kilo (ilerleme yüzdesi için)
+  /** Fotoğraf tahmininde kişisel porsiyon katsayısı: foodId → (kullanıcının düzelttiği / tahmin edilen) */
+  portionMemory?: Record<string, number>;
   updatedAt?: string;
+}
+
+/** Fotoğraftan eklenen besinlerde kullanıcının düzeltmesinden kişisel katsayıyı günceller. */
+export function learnPortions(
+  memory: Record<string, number> | undefined,
+  samples: { foodId: string; estimated: number; chosen: number }[],
+): Record<string, number> {
+  const next = { ...(memory || {}) };
+  for (const { foodId, estimated, chosen } of samples) {
+    if (!(estimated > 0) || !(chosen > 0)) continue;
+    const ratio = Math.min(4, Math.max(0.25, chosen / estimated));
+    const prev = next[foodId];
+    const value = prev ? prev * 0.5 + ratio * 0.5 : ratio;
+    if (Math.abs(value - 1) < 0.05) delete next[foodId];
+    else next[foodId] = Math.round(value * 100) / 100;
+  }
+  const keys = Object.keys(next);
+  if (keys.length > 80) for (const k of keys.slice(0, keys.length - 80)) delete next[k];
+  return next;
 }
 
 export const DEFAULT_SETTINGS: NutritionSettings = { favorites: [], recents: [], weeklyRate: 0.5 };

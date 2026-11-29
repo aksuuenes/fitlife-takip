@@ -106,5 +106,7 @@ export interface MealEntry {
   protein: number;
   carbs: number;
   fat: number;
+  /** 'photo' = fotoğraftan tahmin edildi */
+  source?: 'photo';
   createdAt: string;
 }

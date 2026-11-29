@@ -105,6 +105,7 @@ async function foodPhoto(body: any) {
   if (!ALLOWED_MEDIA.includes(mediaType)) throw Object.assign(new Error('Desteklenmeyen görsel türü'), { status: 400 });
 
   // İstemci veritabanındaki besinleri "id|ad|porsiyon" satırları olarak yollar.
+  const description = String(body.description || '').trim().slice(0, 300);
   const catalog = Array.isArray(body.catalog)
     ? body.catalog.slice(0, 300).map((s: unknown) => String(s).slice(0, 120)).join('\n')
     : '';
@@ -112,23 +113,29 @@ async function foodPhoto(body: any) {
   const system = `Sen yemek fotoğraflarından besin değeri tahmin eden bir beslenme uzmanısın. Türk mutfağını çok iyi tanırsın.
 Yanıtını YALNIZCA geçerli JSON olarak verirsin, başka metin eklemezsin.`;
 
-  const prompt = `Fotoğraftaki her yemeği/içeceği ayrı ayrı belirle ve porsiyonunu tahmin et.
-
-Önce aşağıdaki katalogdan eşleşen bir besin ara. Eşleşme varsa "foodId" alanına katalogdaki id'yi yaz ve "servings" alanına katalog porsiyonuna göre çarpanı yaz (0.5'in katları; örn. iki dilim ekmek = 2).
-Katalogda yoksa "foodId": null yaz ve kalori/makroları kendin tahmin et.
+  const prompt = `Fotoğraftaki her yemeği/içeceği ayrı ayrı belirle ve yenen miktarı gram olarak tahmin et.
+${description ? `\nKullanıcının açıklaması (öncelikli bilgi; fotoğrafla çelişirse açıklamaya güven): "${description}"\n` : ''}
+Miktarı şu adımlarla tahmin et:
+1. Ölçek için referans nesneleri bul: çatal (~19 cm), yemek kaşığı (~4 cm genişlik), standart yemek tabağı (~26 cm), kase (~250–300 ml),
+   su bardağı (200 ml), çay bardağı (~100 ml), ekmek dilimi, el. Yoksa tabağı standart kabul et.
+2. Her yemeğin tabakta kapladığı alanı ve yüksekliğini bu ölçeğe göre değerlendirip gramını (içeceklerde ml) hesapla.
+3. Görünmeyen yağı unutma: kızartma, zeytinyağlı ve tereyağlı yemeklerde yağ katalog değerine zaten dahildir; ekstra yağ/sos görüyorsan ayrı kalem yaz.
+4. Katalogdan eşleşen besini bul. Eşleşme varsa "foodId" alanına id'yi, "servings" alanına hesapladığın gramın katalog porsiyon gramına oranını yaz
+   (0.5'in katlarına yuvarla; adet/dilim gibi sayılabilenlerde tam sayı). Katalogda yoksa "foodId": null yaz ve değerleri kendin hesapla.
 
 Katalog (id|ad|porsiyon):
 ${catalog}
 
 Fotoğrafta yiyecek yoksa "items" boş dizi olsun ve "note" alanında nedenini yaz.
 
-JSON formatı:
+JSON formatı (önce "analysis" alanında 2–4 cümleyle referansları ve gram hesabını yaz, sonra kalemleri ver):
 {
+  "analysis": "kısa hesap",
   "items": [
-    {"foodId": "mercimek-corbasi" | null, "name": "Türkçe ad", "portion": "tahmini porsiyon açıklaması", "servings": 1,
+    {"foodId": "mercimek-corbasi" | null, "name": "Türkçe ad", "grams": sayı, "portion": "tahmini porsiyon açıklaması", "servings": 1,
      "kcal": sayı, "protein": sayı, "carbs": sayı, "fat": sayı, "confidence": "yüksek" | "orta" | "düşük"}
   ],
-  "note": "kısa not (isteğe bağlı)"
+  "note": "kullanıcıya kısa not (isteğe bağlı)"
 }
 Not: kcal/protein/carbs/fat değerleri TOPLAM değerlerdir (servings dahil).`;
 
@@ -138,7 +145,7 @@ Not: kcal/protein/carbs/fat değerleri TOPLAM değerlerdir (servings dahil).`;
       { type: 'image', source: { type: 'base64', media_type: mediaType, data: image } },
       { type: 'text', text: prompt },
     ],
-    1500,
+    2500,
   );
   const parsed = extractJson(text);
   const items = Array.isArray(parsed.items) ? parsed.items.slice(0, 15) : [];
