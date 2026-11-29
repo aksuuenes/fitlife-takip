@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Salad, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MealEntry, MealType } from '../types';
-import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
+import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
 import { analyzeFoodPhoto, resizeImage, PhotoFoodItem, isAIEnabled } from '../services/aiService';
 import { useMealStore, useNutritionGoals } from '../hooks/useNutrition';
 import { QuickFood, addDays, entryToQuick, pushRecent, quickKey, round1, sumEntries, toDateKey, toggleFavorite } from '../lib/nutrition';
@@ -247,7 +247,10 @@ export default function Nutrition() {
                         className="flex items-center gap-3 px-4 py-2.5 border-b last:border-b-0 border-slate-50 dark:border-slate-800/60"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">{item.name}</p>
+                          <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
+                            {item.source === 'photo' && <Camera className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-label="Fotoğraftan tahmin" />}
+                            <span className="truncate">{item.name}</span>
+                          </p>
                           <p className="text-[11px] text-slate-400 truncate">
                             {servingsText(item.servings, item.unit, item.portion)} · P {round1(item.protein)} · K {round1(item.carbs)} · Y {round1(item.fat)}
                           </p>
@@ -619,6 +622,7 @@ function PhotoTab({ meal, onAddMany }: { meal: MealType; onAddMany: (e: NewEntry
         meal, foodId: it.food?.id, name: it.name, portion: it.food ? it.food.portion : it.portion, unit: it.food?.unit,
         servings: it.food ? it.servings : 1,
         kcal: round1(v.kcal), protein: round1(v.protein), carbs: round1(v.carbs), fat: round1(v.fat),
+        source: 'photo' as const,
       };
     }));
   };
@@ -676,12 +680,22 @@ function PhotoTab({ meal, onAddMany }: { meal: MealType; onAddMany: (e: NewEntry
             </div>
           ) : (
             <>
-              <p className="text-[11px] font-bold text-slate-400">Bulunanlar. Kontrol et, yanlış olanların işaretini kaldır:</p>
+              <div className="rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-100 dark:border-amber-500/20 p-3 flex gap-2.5">
+                <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                <p className="text-xs text-amber-800 dark:text-amber-300 leading-snug">
+                  <b>Miktarları kontrol et: yediğin kadar mı?</b> Sayıyı − / + ile değiştir, yanlış tanınan yemeğin işaretini kaldır.
+                </p>
+              </div>
               <ul className="space-y-2">
                 {items.map(it => {
                   const v = scaleItem(it);
+                  const unsure = it.confidence === 'düşük';
+                  const portionText = it.food ? it.food.portion : it.portion;
+                  const amt = portionAmount(portionText);
+                  const amountFactor = it.food ? it.servings : it.baseServings > 0 ? it.servings / it.baseServings : 1;
                   return (
-                    <li key={it.key} className={`rounded-2xl border p-3 flex items-center gap-2.5 transition-opacity ${it.checked ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/5' : 'border-slate-100 dark:border-slate-800 opacity-50'}`}>
+                    <li key={it.key} className={`rounded-2xl border p-3 transition-opacity ${!it.checked ? 'border-slate-100 dark:border-slate-800 opacity-50' : unsure ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/50 dark:bg-amber-500/5' : 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/5'}`}>
+                     <div className="flex items-center gap-2.5">
                       <button onClick={() => update(it.key, { checked: !it.checked })}
                         className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${it.checked ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`} aria-label="Seç">
                         {it.checked && <Check className="w-4 h-4" />}
@@ -689,7 +703,7 @@ function PhotoTab({ meal, onAddMany }: { meal: MealType; onAddMany: (e: NewEntry
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold leading-tight text-slate-800 dark:text-slate-100 line-clamp-2">{it.name}</p>
                         <p className="text-[11px] text-slate-400 truncate">
-                          {it.confidence === 'düşük' ? 'emin değil · ' : ''}{it.food ? it.food.portion : it.portion}
+                          {unsure && <span className="font-black text-amber-600 dark:text-amber-400">emin değil · </span>}{portionText}
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
@@ -698,6 +712,11 @@ function PhotoTab({ meal, onAddMany }: { meal: MealType; onAddMany: (e: NewEntry
                         <button onClick={() => update(it.key, { servings: Math.min(20, it.servings + unitStep(it.food?.unit)) })} className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Artır"><Plus className="w-3 h-3" /></button>
                       </div>
                       <span className="w-10 text-right text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">{Math.round(v.kcal)}</span>
+                     </div>
+                     <p className="mt-1.5 pl-8 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                       Toplam: {it.food ? servingsText(it.servings, it.food.unit, it.food.portion) : `${String(it.servings).replace('.', ',')} porsiyon`}
+                       {amt && ` ≈ ${Math.round(amt.value * amountFactor)} ${amt.unit}`} · {Math.round(v.kcal)} kcal
+                     </p>
                     </li>
                   );
                 })}
