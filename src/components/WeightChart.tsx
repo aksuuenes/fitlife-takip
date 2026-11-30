@@ -30,6 +30,7 @@ export default function WeightChart({ chartData, theme }: { chartData: any[]; th
           }}
           labelStyle={{ fontWeight: 'bold', color: theme === 'dark' ? '#f1f5f9' : '#0f172a' }}
           itemStyle={{ color: theme === 'dark' ? '#94a3b8' : '#0f172a' }}
+          formatter={(value: number) => [`${String(value).replace('.', ',')} kg`, 'Kilo']}
         />
         <Area 
           type="monotone" 

@@ -20,7 +20,6 @@ interface GarminInBodyHubProps {
 export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProps) {
   const [activeTab, setActiveTab] = useState<'bodyComp' | 'fitnessTrends' | 'dailyActivity'>('bodyComp');
   const [chartRange, setChartRange] = useState<'7d' | '30d' | 'all'>('7d');
-  const [selectedSegment, setSelectedSegment] = useState<string>('gövde');
 
   // Guard against no records
   if (!records || records.length === 0) {
@@ -49,7 +48,6 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
   const bodyWater = weight * (1 - bodyFatPct / 100) * 0.73; // Total body water is roughly 73% of FFM
   const boneMass = weight * 0.045 + 0.5; // bones are ~4-5% of weight
   const leanMass = weight - bodyFatMass;
-  const visceralFat = Math.round(Math.max(1, Math.min(20, (bmi * 0.45) + (age * 0.05) - 3))); // visceral fat rating
   const bmr = estimateBmr(weight, height, age, gender);
   // ACE yağ oranı aralıkları
   const fatBand = (() => {
@@ -71,34 +69,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
   // current battery
   const bodyBatteryVal = Math.max(5, Math.min(100, Math.round(sleepCharge - stressDrain * 0.6 + 25)));
 
-  // Segmental Lean Analysis distribution
-  const segments: Record<string, { muscle: number, fat: number, desc: string }> = {
-    'gövde': { 
-      muscle: Math.round(skeletalMuscleMass * 0.5), 
-      fat: Math.round(bodyFatMass * 0.55), 
-      desc: 'Bütün hareket kontrolü ve çekirdek stabilizasyonunu sağlar.' 
-    },
-    'sag_kol': { 
-      muscle: Math.round(skeletalMuscleMass * 0.08 * 1.04), 
-      fat: Math.round(bodyFatMass * 0.07 * 0.95), 
-      desc: 'Baskın kolda kas yoğunluğu dengelidir.' 
-    },
-    'sol_kol': { 
-      muscle: Math.round(skeletalMuscleMass * 0.08 * 0.96), 
-      fat: Math.round(bodyFatMass * 0.07 * 1.05), 
-      desc: 'Simetrik gelişim için tek taraflı çalışmalara odaklanın.' 
-    },
-    'sag_bacak': { 
-      muscle: Math.round(skeletalMuscleMass * 0.17 * 1.01), 
-      fat: Math.round(bodyFatMass * 0.14 * 0.98), 
-      desc: 'Güç aktarımı ve kuadriseps grubu çok dengeli.' 
-    },
-    'sol_bacak': { 
-      muscle: Math.round(skeletalMuscleMass * 0.17 * 0.99), 
-      fat: Math.round(bodyFatMass * 0.14 * 1.02), 
-      desc: 'Destekleyici bacak gücü temel oranlara uygundur.' 
-    }
-  };
+
 
   // Filter records based on selected range
   const getFilteredData = () => {
@@ -140,7 +111,6 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
     return { label: 'KÖTÜ (Overuse)', color: 'text-rose-500 bg-rose-50 dark:bg-rose-950/20 border-rose-100 dark:border-rose-900/30' };
   };
 
-  const currentSegment = segments[selectedSegment] || segments['gövde'];
 
   return (
     <div className="space-y-6">
@@ -158,18 +128,18 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
       <div className="flex bg-slate-100/80 dark:bg-slate-900 border border-slate-200/50 dark:border-slate-800 p-1.5 rounded-2xl w-full md:w-max">
         <button
           onClick={() => setActiveTab('bodyComp')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+          className={`flex-1 md:flex-initial flex items-center justify-center gap-1.5 px-3 md:px-5 py-3 text-xs font-black uppercase md:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
             activeTab === 'bodyComp'
               ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700/50'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >
           <Layers className="w-4 h-4 text-indigo-500" />
-          Vücut Kompozisyonu
+          Vücut
         </button>
         <button
           onClick={() => setActiveTab('fitnessTrends')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+          className={`flex-1 md:flex-initial flex items-center justify-center gap-1.5 px-3 md:px-5 py-3 text-xs font-black uppercase md:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
             activeTab === 'fitnessTrends'
               ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700/50'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -180,7 +150,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
         </button>
         <button
           onClick={() => setActiveTab('dailyActivity')}
-          className={`flex items-center gap-2 px-5 py-3 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+          className={`flex-1 md:flex-initial flex items-center justify-center gap-1.5 px-3 md:px-5 py-3 text-xs font-black uppercase md:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
             activeTab === 'dailyActivity'
               ? 'bg-white dark:bg-slate-800 text-slate-950 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700/50'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
@@ -214,8 +184,8 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                   <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Boy, kilo ve yaşından hesaplanan tahminlerdir; tartı veya BIA cihazı ölçümü değildir.</p>
                 </div>
                 <div className="text-right">
-                  <span className="text-[9px] font-mono font-extrabold uppercase bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100/40 dark:border-indigo-900/40 px-3 py-1.5 rounded-lg">
-                    {new Date(latest.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  <span className="whitespace-nowrap text-[9px] font-mono font-extrabold uppercase bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100/40 dark:border-indigo-900/40 px-2.5 py-1.5 rounded-lg">
+                    {new Date(latest.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}
                   </span>
                 </div>
               </div>
@@ -239,19 +209,19 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                 </div>
 
                 <div className="p-4 bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 rounded-2xl">
-                  <span className="text-[10px] font-mono font-extrabold text-slate-400 dark:text-slate-550 block mb-1">YALIN KÜTLE (FFM)</span>
+                  <span className="text-[10px] font-mono font-extrabold text-slate-400 dark:text-slate-550 block mb-1">YAĞSIZ KÜTLE</span>
                   <div className="text-2xl font-display font-black text-slate-900 dark:text-white flex items-baseline gap-1">
                     {leanMass.toFixed(1)} <span className="text-xs font-sans font-medium text-slate-400">kg</span>
                   </div>
-                  <div className="mt-3 text-[10px] font-bold text-slate-400 dark:text-slate-500">Yağ daddandaki tüm kütle</div>
+                  <div className="mt-3 text-[10px] font-bold text-slate-400 dark:text-slate-500">Kas, kemik, su ve organlar</div>
                 </div>
 
                 <div className="p-4 bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800 rounded-2xl">
                   <span className="text-[10px] font-mono font-extrabold text-slate-400 dark:text-slate-550 block mb-1">TOPLAM VÜCUT SIVISI</span>
                   <div className="text-2xl font-display font-black text-slate-900 dark:text-white flex items-baseline gap-1">
-                    {bodyWater.toFixed(1)} <span className="text-xs font-sans font-medium text-slate-400">kg/L</span>
+                    {bodyWater.toFixed(1)} <span className="text-xs font-sans font-medium text-slate-400">L</span>
                   </div>
-                  <div className="mt-3 text-[10px] font-bold text-blue-500">Hücre içi + Hücre dışı</div>
+                  <div className="mt-3 text-[10px] font-bold text-blue-500">Yağsız kütleden tahmini</div>
                 </div>
               </div>
 
@@ -262,7 +232,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                 {/* Weight Indicator */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">Toplam Kilo (Weight)</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300">Toplam kilo</span>
                     <span className="font-mono font-black text-slate-900 dark:text-white">{weight} kg</span>
                   </div>
                   <div className="relative h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -275,7 +245,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                 {/* Muscle Indicator */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">İskelet Kası (SMM)</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300">İskelet kası</span>
                     <span className="font-mono font-black text-emerald-650 dark:text-emerald-400">{skeletalMuscleMass.toFixed(1)} kg</span>
                   </div>
                   <div className="relative h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -288,7 +258,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                 {/* Fat mass Indicator */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="font-bold text-slate-700 dark:text-slate-300">Vücut Yağ Kütlesi (BFM)</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300">Vücut yağ kütlesi</span>
                     <span className="font-mono font-black text-rose-500">{bodyFatMass.toFixed(1)} kg</span>
                   </div>
                   <div className="relative h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
@@ -307,81 +277,12 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
             {/* Right Card: Segmental Lean Analysis (Visual human figure) */}
             <div className="lg:col-span-4 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 flex flex-col justify-between transition-colors duration-200">
               <div className="mb-4">
-                <span className="text-[10px] font-mono font-extrabold uppercase bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-md">BÖLGESEL DAĞILIM</span>
-                <h4 className="text-lg font-display font-black text-slate-900 dark:text-white mt-1.5 leading-tight">Segmental Kas Dağılımı</h4>
-                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 leading-relaxed">Toplam kas kütlesinin bölgelere oransal dağılımı (tahmini).</p>
-              </div>
-
-              {/* Visual Humanoid / Box-Selector */}
-              <div className="my-6 relative bg-slate-50/70 dark:bg-slate-950/30 p-2 border border-slate-100 dark:border-slate-850/80 rounded-2xl flex flex-col items-center">
-                <div className="w-full grid grid-cols-3 gap-1 relative z-10 max-w-[240px] py-4">
-                  
-                  {/* Arms */}
-                  <button 
-                    onClick={() => setSelectedSegment('sol_kol')}
-                    className={`col-span-1 p-2 rounded-xl text-center border transition-all cursor-pointer ${selectedSegment === 'sol_kol' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-150' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-800 hover:border-slate-200'}`}
-                  >
-                    <span className="text-[9px] block font-black uppercase">Sol Kol</span>
-                    <span className="text-[11px] font-mono font-extrabold">{segments.sol_kol.muscle.toFixed(1)}kg</span>
-                  </button>
-
-                  {/* Trunk (Gövde) */}
-                  <button 
-                    onClick={() => setSelectedSegment('gövde')}
-                    className={`col-span-1 p-2 rounded-xl text-center border transition-all cursor-pointer ${selectedSegment === 'gövde' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-150' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-800 hover:border-slate-200'}`}
-                  >
-                    <span className="text-[9px] block font-black uppercase">Gövde</span>
-                    <span className="text-[11px] font-mono font-extrabold">{segments.gövde.muscle.toFixed(1)}kg</span>
-                  </button>
-
-                  {/* Right Arm */}
-                  <button 
-                    onClick={() => setSelectedSegment('sag_kol')}
-                    className={`col-span-1 p-2 rounded-xl text-center border transition-all cursor-pointer ${selectedSegment === 'sag_kol' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-150' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-800 hover:border-slate-200'}`}
-                  >
-                    <span className="text-[9px] block font-black uppercase">Sağ Kol</span>
-                    <span className="text-[11px] font-mono font-extrabold">{segments.sag_kol.muscle.toFixed(1)}kg</span>
-                  </button>
-
-                  <div className="col-span-3 h-2" />
-
-                  {/* Legs */}
-                  <button 
-                    onClick={() => setSelectedSegment('sol_bacak')}
-                    className={`col-span-1.5 p-3.5 rounded-xl text-center border transition-all cursor-pointer ${selectedSegment === 'sol_bacak' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-150' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-800 hover:border-slate-200'}`}
-                  >
-                    <span className="text-[9px] block font-black uppercase">Sol Bacak</span>
-                    <span className="text-[11px] font-mono font-extrabold">{segments.sol_bacak.muscle.toFixed(1)}kg</span>
-                  </button>
-
-                  <div className="col-span-0.5" />
-
-                  <button 
-                    onClick={() => setSelectedSegment('sag_bacak')}
-                    className={`col-span-1.5 p-3.5 rounded-xl text-center border transition-all cursor-pointer ${selectedSegment === 'sag_bacak' ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-150' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-100 dark:border-slate-800 hover:border-slate-200'}`}
-                  >
-                    <span className="text-[9px] block font-black uppercase">Sağ Bacak</span>
-                    <span className="text-[11px] font-mono font-extrabold">{segments.sag_bacak.muscle.toFixed(1)}kg</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Segment Description Widget */}
-              <div className="p-4 bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100/30 rounded-2xl flex flex-col gap-1 text-slate-800 dark:text-indigo-200">
-                <div className="font-display font-black text-[10px] uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                  {selectedSegment.replace('_', ' ').toUpperCase()} Detayı
-                </div>
-                <div className="flex justify-between items-baseline mb-2">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Yedek Yağ Kütlesi:</span>
-                  <span className="font-mono text-sm font-black text-slate-900 dark:text-white">{currentSegment.fat.toFixed(1)} kg</span>
-                </div>
-                <p className="text-[11px] leading-relaxed opacity-90 font-medium">
-                  {currentSegment.desc}
-                </p>
+                <h4 className="text-lg font-display font-black text-slate-900 dark:text-white leading-tight">Enerji ihtiyacın</h4>
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 leading-relaxed">Boy, kilo, yaş ve cinsiyetten hesaplanır (Mifflin-St Jeor).</p>
               </div>
 
               {/* Summary Indexes Panel (WHR, Bone, BMR) */}
-              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-0.5">
                   <span className="text-[8px] font-mono font-extrabold text-slate-400 block uppercase">Kemik Kütlesi</span>
                   <p className="text-sm font-display font-black text-slate-800 dark:text-slate-200">{boneMass.toFixed(2)} kg</p>
@@ -391,12 +292,12 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                   <p className="text-sm font-display font-black text-slate-800 dark:text-slate-200">{bmr} kcal</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-mono font-extrabold text-slate-400 block uppercase">İç Yağlanma Skoru</span>
-                  <p className="text-sm font-display font-black text-amber-500">{visceralFat} / 20</p>
+                  <span className="text-[8px] font-mono font-extrabold text-slate-400 block uppercase">Günlük harcama (hafif aktif)</span>
+                  <p className="text-sm font-display font-black text-slate-800 dark:text-slate-200">{Math.round(bmr * 1.375)} kcal</p>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[8px] font-mono font-extrabold text-slate-400 block uppercase">Kemik/Kilo Oranı</span>
-                  <p className="text-sm font-display font-black text-slate-800 dark:text-slate-200">% {((boneMass / weight) * 100).toFixed(1)}</p>
+                  <span className="text-[8px] font-mono font-extrabold text-slate-400 block uppercase">Kilo vermek için</span>
+                  <p className="text-sm font-display font-black text-slate-800 dark:text-slate-200">≈ {Math.round(bmr * 1.375) - 500} kcal</p>
                 </div>
               </div>
             </div>

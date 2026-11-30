@@ -29,7 +29,8 @@ export default function Analysis() {
   const [fetching, setFetching] = useState(true);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [records, setRecords] = useState<HealthRecord[]>([]);
-  const [activeView, setActiveView] = useState<'garmin' | 'nutrition' | 'ai'>('garmin');
+  const [activeView, setActiveView] = useState<'garmin' | 'nutrition' | 'ai'>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'beslenme' ? 'nutrition' : 'garmin');
 
   useEffect(() => {
     const fetchRecords = async () => {

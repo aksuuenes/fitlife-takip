@@ -141,13 +141,13 @@ export default function WorkoutCalendar() {
         
         {/* Calendar Core Section */}
         <div className="xl:col-span-2 space-y-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-display font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-xl font-display font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
                 <Calendar className="w-5.5 h-5.5 text-indigo-600 dark:text-indigo-450" />
                 Antrenman Takvimi
               </h2>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Spor yaptığınız günleri ve detaylarını görün</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Spor yaptığın günler ve detayları</p>
             </div>
             <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800/60 p-1.5 rounded-xl">
               <button 
@@ -289,10 +289,6 @@ export default function WorkoutCalendar() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-          
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 text-center">
-             <span className="text-[9px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block">FİTLİFE YÜKSEK YAŞAM ATLASI ★</span>
           </div>
         </div>
 
