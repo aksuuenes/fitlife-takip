@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Salad, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList } from 'lucide-react';
+import { Salad, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MealEntry, MealType } from '../types';
 import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
@@ -7,7 +7,8 @@ import { analyzeFoodPhoto, resizeImage, PhotoFoodItem, isAIEnabled } from '../se
 import { useMealStore, useNutritionGoals } from '../hooks/useNutrition';
 import { QuickFood, addDays, entryToQuick, learnPortions, pushRecent, quickKey, round1, sumEntries, toDateKey, toggleFavorite } from '../lib/nutrition';
 import GoalSheet from './nutrition/GoalSheet';
-import NutritionWeekly from './nutrition/NutritionWeekly';
+import NutritionSummary from './nutrition/NutritionSummary';
+import WaterCard from './nutrition/WaterCard';
 import NutritionPlan from './nutrition/NutritionPlan';
 import BottomSheet from './ui/BottomSheet';
 
@@ -19,7 +20,7 @@ const MEALS: { type: MealType; label: string; icon: React.ElementType; tint: str
 ];
 
 export default function Nutrition() {
-  const [view, setView] = useState<'day' | 'week' | 'plan'>('day');
+  const [view, setView] = useState<'day' | 'summary' | 'plan'>('day');
   const [date, setDate] = useState(() => new Date());
   const [entries, setEntries] = useState<MealEntry[]>([]);
   const [yesterday, setYesterday] = useState<MealEntry[]>([]);
@@ -144,7 +145,7 @@ export default function Nutrition() {
       <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-100 dark:border-slate-800">
         {([
           ['day', 'Günlük', Salad],
-          ['week', 'Hafta', CalendarDays],
+          ['summary', 'Özet', BarChart3],
           ['plan', 'Plan', ClipboardList],
         ] as const).map(([v, label, Icon]) => (
           <button key={v} onClick={() => setView(v)}
@@ -154,8 +155,9 @@ export default function Nutrition() {
         ))}
       </div>
 
-      {view === 'week' && (
-        <NutritionWeekly goals={goals} body={body} records={records} settings={settings} onEditGoal={() => setGoalOpen(true)} />
+      {view === 'summary' && (
+        <NutritionSummary goals={goals} body={body} records={records} settings={settings}
+          onEditGoal={() => setGoalOpen(true)} onOpenDay={(d) => { setDate(d); setView('day'); }} />
       )}
       {view === 'plan' && (
         <NutritionPlan goals={goals} onApply={applyToDate} />
@@ -207,6 +209,8 @@ export default function Nutrition() {
           </div>
         </div>
       </div>
+
+      <WaterCard date={date} weight={body.weight} />
 
       {/* Öğünler */}
       <div className="space-y-3">
