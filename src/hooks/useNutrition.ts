@@ -5,8 +5,9 @@ import { firebaseService } from '../services/firebaseService';
 import { storageService } from '../services/storageService';
 import { MealEntry } from '../types';
 import {
-  BodyStats, DEFAULT_SETTINGS, NutritionSettings, ageFrom, computeGoals,
+  BodyStats, DEFAULT_SETTINGS, NutritionSettings, ageFrom, computeGoals, toDateKey,
 } from '../lib/nutrition';
+import { DaySummary, buildDay } from '../lib/summaries';
 
 /** Bir günün öğünlerini okuyan/yazan fonksiyonlar (giriş yapılmışsa Firestore, değilse telefon). */
 export function useMealStore() {
@@ -125,4 +126,46 @@ export function useNutritionGoals() {
   const { settings, update, loaded } = useNutritionSettings();
   const goals = useMemo(() => computeGoals(body, settings), [body, settings]);
   return { goals, body, records, settings, update, loading: loading || !loaded };
+}
+
+/** Bir günün su miktarını (ml) okuyan/yazan fonksiyonlar. Ana sayfadaki su kartıyla aynı veri. */
+export function useWaterStore() {
+  const { user, activeProfileId } = useAuth();
+  const load = useCallback(async (dateKey: string): Promise<number> => {
+    if (user && activeProfileId) return firebaseService.getWaterIntake(user.uid, activeProfileId, dateKey);
+    if (activeProfileId) return storageService.getWaterIntake(dateKey, activeProfileId);
+    return 0;
+  }, [user, activeProfileId]);
+  const save = useCallback(async (dateKey: string, ml: number) => {
+    if (user && activeProfileId) await firebaseService.updateWaterIntake(user.uid, activeProfileId, dateKey, ml);
+    else if (activeProfileId) storageService.saveWaterIntake(dateKey, ml, activeProfileId);
+  }, [user, activeProfileId]);
+  const ready = !!activeProfileId;
+  return useMemo(() => ({ load, save, ready }), [load, save, ready]);
+}
+
+/** Verilen günlerin öğün + su özetleri. `dates` değişince yeniden yükler. */
+export function useNutritionRange(dates: Date[]) {
+  const meals = useMealStore();
+  const water = useWaterStore();
+  const [days, setDays] = useState<DaySummary[] | null>(null);
+  const keySig = dates.map(d => toDateKey(d)).join(',');
+
+  useEffect(() => {
+    if (!meals.ready) return;
+    let cancelled = false;
+    setDays(null);
+    (async () => {
+      const result = await Promise.all(dates.map(async d => {
+        const k = toDateKey(d);
+        const [m, w] = await Promise.all([meals.load(k).catch(() => []), water.load(k).catch(() => 0)]);
+        return buildDay(d, m, w);
+      }));
+      if (!cancelled) setDays(result);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keySig, meals, water]);
+
+  return days;
 }

@@ -8,6 +8,7 @@ import { HealthRecord } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import NutritionReport from './nutrition/NutritionReport';
 import GarminInBodyHub from './GarminInBodyHub';
 
 interface AnalysisResult {
@@ -28,7 +29,7 @@ export default function Analysis() {
   const [fetching, setFetching] = useState(true);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [records, setRecords] = useState<HealthRecord[]>([]);
-  const [activeView, setActiveView] = useState<'garmin' | 'ai'>('garmin');
+  const [activeView, setActiveView] = useState<'garmin' | 'nutrition' | 'ai'>('garmin');
 
   useEffect(() => {
     const fetchRecords = async () => {
@@ -119,17 +120,27 @@ export default function Analysis() {
           <div className="flex bg-slate-100 dark:bg-slate-900 border border-slate-200/55 dark:border-slate-800 p-1 rounded-2xl w-full sm:w-max gap-1">
             <button
               onClick={() => setActiveView('garmin')}
-              className={`flex-1 sm:flex-initial px-6 py-3.5 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial px-2 sm:px-6 py-3 text-[11px] sm:text-xs font-black uppercase sm:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
                 activeView === 'garmin'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              📊 Vücut & Aktivite
+              📊 Vücut
+            </button>
+            <button
+              onClick={() => setActiveView('nutrition')}
+              className={`flex-1 sm:flex-initial px-2 sm:px-6 py-3 text-[11px] sm:text-xs font-black uppercase sm:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
+                activeView === 'nutrition'
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              🥗 Beslenme
             </button>
             <button
               onClick={() => setActiveView('ai')}
-              className={`flex-1 sm:flex-initial px-6 py-3.5 text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial px-2 sm:px-6 py-3 text-[11px] sm:text-xs font-black uppercase sm:tracking-wider whitespace-nowrap rounded-xl transition-all cursor-pointer ${
                 activeView === 'ai'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200/40 dark:border-slate-700'
                   : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
@@ -149,6 +160,16 @@ export default function Analysis() {
                 transition={{ duration: 0.2 }}
               >
                 <GarminInBodyHub records={records} gender={currentProfile?.gender || profile?.gender} />
+              </motion.div>
+            ) : activeView === 'nutrition' ? (
+              <motion.div
+                key="nutrition-view"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <NutritionReport />
               </motion.div>
             ) : (
               <motion.div

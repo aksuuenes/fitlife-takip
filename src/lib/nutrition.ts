@@ -13,6 +13,22 @@ export interface QuickFood {
   fat: number;
 }
 
+/** Paketli ürün; besin değerleri 100 g (veya 100 ml) içindir. */
+export interface PackagedProduct {
+  code: string;
+  name: string;
+  brand?: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  /** Paket üzerindeki porsiyon (g) */
+  serving?: number;
+  /** Paketin tamamı (g) */
+  pack?: number;
+  source: 'off' | 'user';
+}
+
 export interface NutritionSettings {
   favorites: QuickFood[];
   recents: QuickFood[];
@@ -22,6 +38,8 @@ export interface NutritionSettings {
   startWeight?: number | null; // hedef koyulduğundaki kilo (ilerleme yüzdesi için)
   /** Fotoğraf tahmininde kişisel porsiyon katsayısı: foodId → (kullanıcının düzelttiği / tahmin edilen) */
   portionMemory?: Record<string, number>;
+  /** Barkodla eklenen / kullanıcının kaydettiği paketli ürünler (barkod → ürün) */
+  products?: Record<string, PackagedProduct>;
   updatedAt?: string;
 }
 
