@@ -11,6 +11,7 @@ export interface QuickFood {
   protein: number;
   carbs: number;
   fat: number;
+  sugar?: number;
 }
 
 /** Paketli ürün; besin değerleri 100 g (veya 100 ml) içindir. */
@@ -22,6 +23,7 @@ export interface PackagedProduct {
   protein: number;
   carbs: number;
   fat: number;
+  sugar?: number;
   /** Paket üzerindeki porsiyon (g) */
   serving?: number;
   /** Paketin tamamı (g) */
@@ -185,8 +187,8 @@ export function actualWeeklyTrend(records: { date: string; weight: number }[]): 
 }
 
 export const sumEntries = (entries: MealEntry[]) => entries.reduce(
-  (t, e) => ({ kcal: t.kcal + e.kcal, protein: t.protein + e.protein, carbs: t.carbs + e.carbs, fat: t.fat + e.fat }),
-  { kcal: 0, protein: 0, carbs: 0, fat: 0 },
+  (t, e) => ({ kcal: t.kcal + e.kcal, protein: t.protein + e.protein, carbs: t.carbs + e.carbs, fat: t.fat + e.fat, sugar: t.sugar + (e.sugar || 0) }),
+  { kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 },
 );
 
 /** Gün hedefte mi? Kayıt varsa ve hedefin %10 fazlasını geçmiyorsa (kilo alma hedefinde %10 altına düşmüyorsa). */
@@ -215,6 +217,7 @@ export function entryToQuick(e: MealEntry): QuickFood {
   return {
     foodId: e.foodId, name: e.name, portion: e.portion, unit: e.unit,
     kcal: round1(e.kcal / s), protein: round1(e.protein / s), carbs: round1(e.carbs / s), fat: round1(e.fat / s),
+    ...(e.sugar != null ? { sugar: round1(e.sugar / s) } : {}),
   };
 }
 
@@ -230,4 +233,64 @@ export function toggleFavorite(favorites: QuickFood[], item: QuickFood): QuickFo
   return favorites.some(f => quickKey(f) === k)
     ? favorites.filter(f => quickKey(f) !== k)
     : [item, ...favorites].slice(0, 30);
+}
+
+// ---- Aynı öğündeki aynı besinleri tek satırda toplama ----
+
+const isBarcodeId = (id?: string) => !!id && id.startsWith('barcode:');
+
+/** Paketli ürünlerde toplam gram/ml (porsiyon × adet). */
+function packagedAmount(e: MealEntry) {
+  const m = [...e.portion.matchAll(/(\d+(?:[.,]\d+)?)\s*(g|ml)\b/g)];
+  if (m.length === 0 || m.some(x => x[2] !== m[0][2])) return null;
+  const value = m.reduce((s, x) => s + Number(x[1].replace(',', '.')), 0);
+  return { value: value * (e.servings || 1), unit: m[0][2] };
+}
+
+/**
+ * Birleştirme anahtarı. Yalnızca besin kimliği olan kayıtlar birleşir (isim tek başına yetmez):
+ * aynı öğün + aynı besin kimliği + aynı porsiyon tanımı. Paketli üründe gramlar toplanır.
+ */
+export function mergeKey(e: MealEntry): string | null {
+  if (!e.foodId) return null;
+  if (isBarcodeId(e.foodId)) {
+    const a = packagedAmount(e);
+    return a ? `${e.meal}|${e.foodId}|${a.unit}` : null;
+  }
+  return `${e.meal}|${e.foodId}|${e.unit || ''}|${e.portion}`;
+}
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+function combine(a: MealEntry, b: MealEntry): MealEntry {
+  const sum = {
+    kcal: r1(a.kcal + b.kcal), protein: r1(a.protein + b.protein),
+    carbs: r1(a.carbs + b.carbs), fat: r1(a.fat + b.fat),
+    ...(a.sugar != null || b.sugar != null ? { sugar: r1((a.sugar || 0) + (b.sugar || 0)) } : {}),
+  };
+  const source = a.source === 'photo' && b.source === 'photo' ? { source: 'photo' as const } : {};
+  const { source: _drop, ...base } = a;
+  if (isBarcodeId(a.foodId)) {
+    const x = packagedAmount(a)!, y = packagedAmount(b)!;
+    const total = Math.round((x.value + y.value) * 10) / 10;
+    return { ...base, ...source, ...sum, servings: 1, portion: `${String(total).replace('.', ',')} ${x.unit}` };
+  }
+  return { ...base, ...source, ...sum, servings: Math.round(((a.servings || 1) + (b.servings || 1)) * 100) / 100 };
+}
+
+/** Aynı öğündeki aynı besinleri tek kayda toplar; sıra korunur, farklı öğünler karışmaz. */
+export function mergeEntries(list: MealEntry[]): MealEntry[] {
+  const out: MealEntry[] = [];
+  const at = new Map<string, number>();
+  for (const e of list) {
+    const k = mergeKey(e);
+    if (k && at.has(k)) {
+      const i = at.get(k)!;
+      out[i] = combine(out[i], e);
+    } else {
+      if (k) at.set(k, out.length);
+      out.push(e);
+    }
+  }
+  return out;
 }

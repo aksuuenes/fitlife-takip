@@ -48,6 +48,9 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   lazy yüklenir. Ürünler `NutritionSettings.products` (barkod → 100 g değerleri) = "Ürünlerim".
 - `src/lib/turkishFoods.ts` — ~90 Türk yemeği; değerler **1 birim** içindir. `unit`: adet/dilim/bardak/… tam sayı adımlı,
   kase/tabak/porsiyon/avuç yarım adımlı (`unitStep`, `servingsText`)
+- **Öğün birleştirme:** `mergeEntries` (`src/lib/nutrition.ts`) aynı öğündeki aynı besini tek kayıtta toplar (anahtar: öğün + `foodId` + porsiyon;
+  kimliksiz/elle girilenler birleşmez). Barkodlu ürünlerde `foodId = barcode:{kod}`, gramlar toplanır. Kayıt dokununca/kalemle `EntryEditor` (miktar, öğün, kcal) açılır.
+- **Şeker:** `MealEntry.sugar?` (eski kayıtlarda yok → `withSugar` besin listesinden tamamlar). `FoodItem.sugar` 1 birim için. Üst sınır = günlük kcal'nin %10'u.
 - `src/lib/nutrition.ts` — hedef kalori (Mifflin-St Jeor ×1,375), kilo tahmini, seri; `src/lib/mealPlans.ts` — menü kombinasyonları
 - `src/hooks/useNutrition.ts` — `useMealStore`, `useBodyStats`, `useNutritionSettings`, `useNutritionGoals`
 - `src/components/ui/BottomSheet.tsx` — alttan açılan sayfa: `document.body`'ye portal + klavyeye göre yükseklik

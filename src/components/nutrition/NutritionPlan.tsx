@@ -19,7 +19,7 @@ const DAY_SHORT = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
 const toEntry = (meal: MealType, it: PlanItem): NewEntry => ({
   meal, foodId: it.food.id, name: it.food.name, portion: it.food.portion, unit: it.food.unit, servings: it.servings,
   kcal: round1(it.food.kcal * it.servings), protein: round1(it.food.protein * it.servings),
-  carbs: round1(it.food.carbs * it.servings), fat: round1(it.food.fat * it.servings),
+  carbs: round1(it.food.carbs * it.servings), fat: round1(it.food.fat * it.servings), sugar: round1(it.food.sugar * it.servings),
 });
 
 
