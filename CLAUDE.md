@@ -68,6 +68,9 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   Kayıt: `users/{uid}/profiles/{pid}/gymSessions/{id}`, ayar `gym/settings` (program, sıradaki gün, özel hareketler);
   misafirde `fitlife_gym_sessions_{pid}` / `fitlife_gym_settings_{pid}`. Bitince `workouts/{date}` de işaretlenir (takvim/seri).
   Hesaplar `src/lib/gym.ts` (Epley 1TM, önceki performans, öneri, rekorlar). Ev: eski süreli akış (`/workout-active`).
+  Hareket animasyonları `src/components/gym/anim/`: `rig.ts` (iskelet, IK, çizim; yan görünüş, figür sağa bakar),
+  `specs.ts` (`ANIMS[id].frame(t)`, kaslar, aşama/nefes, yapılış), `ExerciseAnim` (SVG, görünüm kutusu karelerden hesaplanır),
+  `ExerciseInfoSheet` (animasyon + yapılış). Yeni hareket eklerken /tmp'de kare kare çizip kontrol et.
 
 ## Dikkat
 - **Profil yükleme (AuthContext):** Firestore okuması başarısız/zaman aşımı olursa profil ASLA yeniden oluşturulmaz ya da

@@ -8,6 +8,8 @@ import { GymSession, doneSets, newId, sessionFromDay, sessionMinutes, sessionSet
 import { gymExercise } from '../../lib/gymExercises';
 import { GYM_PROGRAMS, GymProgram, gymProgram } from '../../lib/gymPrograms';
 import { toDateKey } from '../../lib/nutrition';
+import ExerciseAnim from './anim/ExerciseAnim';
+import { hasAnim } from './anim/specs';
 
 const dayLabel = (key: string) => {
   const today = toDateKey(new Date());
@@ -80,8 +82,9 @@ export default function GymHome() {
           </div>
           <ul className="border-t border-slate-100 dark:border-slate-800 divide-y divide-slate-50 dark:divide-slate-800/70">
             {day.exercises.map(e => (
-              <li key={e.id} className="px-5 py-2.5 flex items-center justify-between gap-3 text-sm">
-                <span className="font-medium text-slate-700 dark:text-slate-200 truncate">{gymExercise(e.id)?.name}</span>
+              <li key={e.id} className="px-5 py-2 flex items-center justify-between gap-3 text-sm">
+                <span className="w-9 h-9 shrink-0 rounded-lg bg-slate-50 dark:bg-slate-100 overflow-hidden">{hasAnim(e.id) && <ExerciseAnim id={e.id} still={0.6} className="w-full h-full" />}</span>
+                <span className="flex-1 font-medium text-slate-700 dark:text-slate-200 truncate">{gymExercise(e.id)?.name}</span>
                 <span className="text-slate-400 tabular-nums shrink-0">{e.sets} × {e.reps[0]}–{e.reps[1]}{e.id === 'plank' ? ' sn' : ''}</span>
               </li>
             ))}

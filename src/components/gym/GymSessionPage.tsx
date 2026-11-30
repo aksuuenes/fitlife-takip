@@ -11,6 +11,9 @@ import {
 } from '../../lib/gym';
 import { GymExercise, gymExercise } from '../../lib/gymExercises';
 import { gymProgram } from '../../lib/gymPrograms';
+import ExerciseAnim from './anim/ExerciseAnim';
+import ExerciseInfoSheet from './anim/ExerciseInfoSheet';
+import { hasAnim } from './anim/specs';
 
 const num = (v: string): number | null => {
   const n = Number(v.replace(',', '.'));
@@ -192,17 +195,26 @@ function ExerciseCard({ log, history, sessionId, onSet, onAddSet, onRemoveSet, o
   const last = useMemo(() => lastPerformance(history, log.exerciseId, sessionId), [history, log.exerciseId, sessionId]);
   const tip = suggestion(last, log.target, log.exerciseId);
   const target = log.target ? `${log.sets.length} × ${log.target[0]}–${log.target[1]}` : null;
+  const [info, setInfo] = useState(false);
+  const anim = hasAnim(log.exerciseId);
 
   return (
     <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 overflow-hidden">
-      <div className="flex items-start gap-2 px-4 pt-4">
+      <div className="flex items-start gap-3 px-4 pt-4">
+        {anim && (
+          <button onClick={() => setInfo(true)} aria-label={`${log.name} nasıl yapılır`}
+            className="w-14 h-14 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-100 border border-slate-100 dark:border-slate-200 overflow-hidden">
+            <ExerciseAnim id={log.exerciseId} still={0.6} className="w-full h-full" />
+          </button>
+        )}
         <div className="flex-1 min-w-0">
-          <h2 className="font-bold text-[17px] leading-snug">{log.name}</h2>
+          <h2 className="font-bold text-[17px] leading-snug">{anim ? <button onClick={() => setInfo(true)} className="text-left">{log.name}</button> : log.name}</h2>
           <p className="text-xs text-slate-400 mt-0.5">
             {target && <>Hedef {target}{log.exerciseId === 'plank' ? ' sn' : ''} · </>}
             {last ? <>Geçen sefer: {last.map(s => setText(s, bw)).join(', ')}</> : 'İlk kez yapıyorsun'}
           </p>
           {tip && <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">{tip}</p>}
+          {anim && <button onClick={() => setInfo(true)} className="text-xs font-bold text-slate-500 mt-1 underline underline-offset-2">Nasıl yapılır?</button>}
         </div>
         <button onClick={onMenu} className="w-9 h-9 -mr-1 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={`${log.name} seçenekleri`}>
           <MoreHorizontal className="w-5 h-5" />
@@ -246,6 +258,7 @@ function ExerciseCard({ log, history, sessionId, onSet, onAddSet, onRemoveSet, o
           <Plus className="w-4 h-4" /> Set ekle
         </button>
       </div>
+      <AnimatePresence>{info && <ExerciseInfoSheet id={log.exerciseId} name={log.name} onClose={() => setInfo(false)} />}</AnimatePresence>
     </section>
   );
 }

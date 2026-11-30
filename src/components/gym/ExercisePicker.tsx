@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Plus, X } from 'lucide-react';
 import BottomSheet from '../ui/BottomSheet';
+import ExerciseAnim from './anim/ExerciseAnim';
+import { hasAnim } from './anim/specs';
 import { EQUIPMENT_LABELS, GYM_EXERCISES, GymExercise, MUSCLE_LABELS, MuscleGroup, searchGymExercises } from '../../lib/gymExercises';
 
 /** Salon hareketi seçme sayfası: arama, bölge filtresi ve listede olmayanı adıyla ekleme. */
@@ -43,7 +45,10 @@ export default function ExercisePicker({ title = 'Hareket ekle', custom = [], on
       <ul className="flex-1 overflow-y-auto px-2 py-2">
         {list.map(ex => (
           <li key={ex.id}>
-            <button onClick={() => onPick(ex)} className="w-full text-left px-3 py-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-3">
+            <button onClick={() => onPick(ex)} className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-3">
+              <span className="w-12 h-12 shrink-0 rounded-xl bg-slate-50 dark:bg-slate-100 border border-slate-100 dark:border-slate-200 overflow-hidden">
+                {hasAnim(ex.id) && <ExerciseAnim id={ex.id} still={0.6} className="w-full h-full" />}
+              </span>
               <span className="flex-1 min-w-0">
                 <span className="block font-bold text-slate-800 dark:text-slate-100 truncate">{ex.name}</span>
                 <span className="block text-xs text-slate-400">{MUSCLE_LABELS[ex.group]} · {EQUIPMENT_LABELS[ex.equipment]}</span>
