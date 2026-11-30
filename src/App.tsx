@@ -19,6 +19,7 @@ const Profile = lazy(() => import('./components/Profile'));
 const History = lazy(() => import('./components/History'));
 const Workout = lazy(() => import('./components/Workout'));
 const WorkoutSelection = lazy(() => import('./components/WorkoutSelection'));
+const GymSessionPage = lazy(() => import('./components/gym/GymSessionPage'));
 const Notes = lazy(() => import('./components/Notes'));
 const Nutrition = lazy(() => import('./components/Nutrition'));
 const MenstrualCycle = lazy(() => import('./components/MenstrualCycle'));
@@ -88,6 +89,7 @@ function AppContent() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/workout-active" element={<Workout />} />
+          <Route path="/gym-session" element={<GymSessionPage />} />
           <Route path="*" element={
             <Layout>
               <Suspense fallback={<PageLoader />}>

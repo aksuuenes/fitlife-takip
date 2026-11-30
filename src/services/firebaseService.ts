@@ -15,6 +15,7 @@ import {
 import { db, auth } from '../lib/firebase';
 import { HealthRecord, UserProfile, Note, MealEntry } from '../types';
 import type { NutritionSettings } from '../lib/nutrition';
+import type { GymSession, GymSettings } from '../lib/gym';
 
 const TIMEOUT_MS = 2000;
 
@@ -451,6 +452,57 @@ export const firebaseService = {
     const path = `users/${userId}/profiles/${profileId}/medicationLogs/${date}`;
     try {
       await withWriteTimeout(setDoc(doc(db, path), { taken, lastUpdated: new Date().toISOString() }));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  // ---- Salon antrenmanları ----
+  getGymSessions: async (userId: string, profileId: string): Promise<GymSession[]> => {
+    const path = `users/${userId}/profiles/${profileId}/gymSessions`;
+    try {
+      const snap = await getDocs(query(collection(db, path)));
+      return snap.docs.map(d => ({ ...(d.data() as GymSession), id: d.id }))
+        .sort((a, b) => b.date.localeCompare(a.date) || b.startedAt.localeCompare(a.startedAt));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+      return [];
+    }
+  },
+
+  saveGymSession: async (userId: string, profileId: string, session: GymSession) => {
+    const path = `users/${userId}/profiles/${profileId}/gymSessions/${session.id}`;
+    try {
+      await withWriteTimeout(setDoc(doc(db, path), sanitizeData(session)));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
+    }
+  },
+
+  deleteGymSession: async (userId: string, profileId: string, id: string) => {
+    const path = `users/${userId}/profiles/${profileId}/gymSessions/${id}`;
+    try {
+      await withWriteTimeout(deleteDoc(doc(db, path)));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, path);
+    }
+  },
+
+  getGymSettings: async (userId: string, profileId: string): Promise<GymSettings | null> => {
+    const path = `users/${userId}/profiles/${profileId}/gym/settings`;
+    try {
+      const snap = await getDoc(doc(db, path));
+      return snap.exists() ? (snap.data() as GymSettings) : null;
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, path);
+      return null;
+    }
+  },
+
+  saveGymSettings: async (userId: string, profileId: string, settings: GymSettings) => {
+    const path = `users/${userId}/profiles/${profileId}/gym/settings`;
+    try {
+      await withWriteTimeout(setDoc(doc(db, path), sanitizeData({ ...settings, updatedAt: new Date().toISOString() })));
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, path);
     }
