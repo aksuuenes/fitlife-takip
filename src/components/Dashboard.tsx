@@ -17,7 +17,6 @@ import WorkoutCalendar from './WorkoutCalendar';
 
 import { parseNumber, getBMIStatus } from '../lib/utils';
 const WeightChart = lazy(() => import('./WeightChart'));
-const titleCase = (n: string) => n.split(' ').map(w => w ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w).join(' ');
 
 export default function Dashboard() {
   const { user, profile, activeProfileId, currentProfile, switchProfile } = useAuth();
@@ -111,19 +110,14 @@ export default function Dashboard() {
   return (
     <div className="space-y-8">
       <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6 pb-4 md:pb-6 border-b border-slate-100 dark:border-slate-900/60">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-[22px] md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-               Hoş Geldin, {titleCase(currentProfile?.name || profile?.displayName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Sporcu')} 👋
-            </h1>
-            {profile?.profiles && profile.profiles.length > 1 && (
-              <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase rounded-lg border border-blue-100 dark:border-blue-900/30">
-                {currentProfile?.name} PROFİLİ
-              </span>
-            )}
+        {profile?.profiles && profile.profiles.length > 1 && (
+          <div>
+            <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase rounded-lg border border-blue-100 dark:border-blue-900/30">
+              {currentProfile?.name} PROFİLİ
+            </span>
           </div>
-        </div>
-        
+        )}
+
         <div className="flex flex-wrap items-center gap-3">
           {/* Quick Profile Switcher for Dashboard */}
           {profile?.profiles && profile.profiles.length > 1 && (
