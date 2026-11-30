@@ -133,11 +133,11 @@ JSON formatı (önce "analysis" alanında 2–4 cümleyle referansları ve gram 
   "analysis": "kısa hesap",
   "items": [
     {"foodId": "mercimek-corbasi" | null, "name": "Türkçe ad", "grams": sayı, "portion": "tahmini porsiyon açıklaması", "servings": 1,
-     "kcal": sayı, "protein": sayı, "carbs": sayı, "fat": sayı, "confidence": "yüksek" | "orta" | "düşük"}
+     "kcal": sayı, "protein": sayı, "carbs": sayı, "fat": sayı, "sugar": sayı, "confidence": "yüksek" | "orta" | "düşük"}
   ],
   "note": "kullanıcıya kısa not (isteğe bağlı)"
 }
-Not: kcal/protein/carbs/fat değerleri TOPLAM değerlerdir (servings dahil).`;
+Not: kcal/protein/carbs/fat/sugar değerleri TOPLAM değerlerdir (servings dahil). sugar = toplam şeker (g), doğal şekerler dahil.`;
 
   const text = await callClaude(
     system,

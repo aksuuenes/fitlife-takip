@@ -92,7 +92,7 @@ export interface Note {
 }
 
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
 
 export interface MealEntry {
   id: string;
@@ -106,6 +106,8 @@ export interface MealEntry {
   protein: number;
   carbs: number;
   fat: number;
+  /** Şeker (g); eski kayıtlarda yok */
+  sugar?: number;
   /** 'photo' = fotoğraftan tahmin edildi */
   source?: 'photo';
   createdAt: string;

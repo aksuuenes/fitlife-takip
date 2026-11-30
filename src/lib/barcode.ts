@@ -32,6 +32,7 @@ export async function lookupBarcode(code: string): Promise<{ product: PackagedPr
     protein: num(n['proteins_100g']) ?? 0,
     carbs: num(n['carbohydrates_100g']) ?? 0,
     fat: num(n['fat_100g']) ?? 0,
+    sugar: num(n['sugars_100g']),
     serving: num(p.serving_quantity) || undefined,
     pack: num(p.product_quantity) || undefined,
     source: 'off',
@@ -43,5 +44,5 @@ export async function lookupBarcode(code: string): Promise<{ product: PackagedPr
 export function productTotals(p: PackagedProduct, grams: number) {
   const k = grams / 100;
   const r = (v: number) => Math.round(v * k * 10) / 10;
-  return { kcal: r(p.kcal), protein: r(p.protein), carbs: r(p.carbs), fat: r(p.fat) };
+  return { kcal: r(p.kcal), protein: r(p.protein), carbs: r(p.carbs), fat: r(p.fat), ...(p.sugar != null ? { sugar: r(p.sugar) } : {}) };
 }

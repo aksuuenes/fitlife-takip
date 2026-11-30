@@ -12,7 +12,7 @@ import { MealType } from '../../types';
 
 type Period = 'day' | 'week' | 'month';
 const WEEKDAYS = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
-const MEAL_LABELS: Record<MealType, string> = { breakfast: 'Kahvaltı', lunch: 'Öğle', dinner: 'Akşam', snack: 'Ara öğün' };
+const MEAL_LABELS: Record<MealType, string> = { breakfast: 'Kahvaltı', lunch: 'Öğle', dinner: 'Akşam', snack: 'Ara öğün', dessert: 'Tatlı' };
 const STATUS_BG: Record<DayStatus, string> = {
   on: 'bg-emerald-500 text-white',
   under: 'bg-amber-400 text-white',

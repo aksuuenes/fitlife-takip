@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { RefreshCw, ShoppingCart, Check, CalendarPlus, Sun, Soup, Moon, Apple, ChevronLeft } from 'lucide-react';
+import { RefreshCw, ShoppingCart, Check, CalendarPlus, Sun, Soup, Moon, Apple, CakeSlice, ChevronLeft } from 'lucide-react';
 import type { MealEntry, MealType } from '../../types';
 import { Goals, addDays, round1, toDateKey } from '../../lib/nutrition';
 import { MEAL_ORDER, PlanItem, generateWeekPlan, shoppingList } from '../../lib/mealPlans';
@@ -13,13 +13,14 @@ const MEAL_META: Record<MealType, { label: string; icon: React.ElementType; tint
   lunch: { label: 'Öğle', icon: Soup, tint: 'text-orange-500 bg-orange-50 dark:bg-orange-500/10' },
   dinner: { label: 'Akşam', icon: Moon, tint: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' },
   snack: { label: 'Ara Öğün', icon: Apple, tint: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' },
+  dessert: { label: 'Tatlı', icon: CakeSlice, tint: 'text-pink-500 bg-pink-50 dark:bg-pink-500/10' },
 };
 const DAY_SHORT = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
 
 const toEntry = (meal: MealType, it: PlanItem): NewEntry => ({
   meal, foodId: it.food.id, name: it.food.name, portion: it.food.portion, unit: it.food.unit, servings: it.servings,
   kcal: round1(it.food.kcal * it.servings), protein: round1(it.food.protein * it.servings),
-  carbs: round1(it.food.carbs * it.servings), fat: round1(it.food.fat * it.servings),
+  carbs: round1(it.food.carbs * it.servings), fat: round1(it.food.fat * it.servings), sugar: round1(it.food.sugar * it.servings),
 });
 
 

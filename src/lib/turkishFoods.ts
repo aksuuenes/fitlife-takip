@@ -14,6 +14,7 @@ export interface FoodItem {
   protein: number; // g
   carbs: number; // g
   fat: number; // g
+  sugar: number; // g
   category: FoodCategory;
 }
 
@@ -49,7 +50,99 @@ export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
 const f = (
   id: string, name: string, portion: string, kcal: number,
   protein: number, carbs: number, fat: number, category: FoodCategory, unit: FoodUnit = 'porsiyon',
-): FoodItem => ({ id, name, portion, unit, kcal, protein, carbs, fat, category });
+): FoodItem => ({ id, name, portion, unit, kcal, protein, carbs, fat, sugar: SUGAR[id] ?? 0, category });
+
+/** 1 birimdeki toplam şeker (g) — USDA değerleri ve tarif bileşenlerinden. */
+const SUGAR: Record<string, number> = {
+  'yumurta-haslanmis': 0.6,
+  'menemen': 6,
+  'sahanda-yumurta': 0.2,
+  'omlet': 0.2,
+  'sucuklu-yumurta': 0.5,
+  'beyaz-peynir': 0.3,
+  'kasar-peyniri': 0.2,
+  'lor-peyniri': 1.5,
+  'zeytin-siyah': 0,
+  'zeytin-yesil': 0.1,
+  'bal': 8.2,
+  'recel': 6.5,
+  'tereyagi': 0,
+  'tahin-pekmez': 7.2,
+  'yulaf-ezmesi': 10.5,
+  'ekmek-beyaz': 1.3,
+  'ekmek-tam-bugday': 1.4,
+  'simit': 4,
+  'pogaca': 3,
+  'borek-su': 1.5,
+  'pilav-pirinc': 0.2,
+  'pilav-bulgur': 0.3,
+  'makarna': 0.8,
+  'lavas': 1,
+  'mercimek-corbasi': 3,
+  'ezogelin': 3.5,
+  'tavuk-suyu-corba': 1,
+  'yayla-corbasi': 4,
+  'domates-corbasi': 7,
+  'iskembe': 1,
+  'kuru-fasulye': 6,
+  'nohut': 6,
+  'karniyarik': 9,
+  'imam-bayildi': 11,
+  'kofte-izgara': 0.3,
+  'tavuk-izgara': 0,
+  'tavuk-sote': 3,
+  'doner-tavuk': 4,
+  'doner-et': 1,
+  'lahmacun': 3,
+  'pide-kiymali': 6,
+  'manti': 5,
+  'etli-dolma': 3,
+  'sarma-zeytinyagli': 3,
+  'taze-fasulye': 6,
+  'turlu': 9,
+  'ispanak-yemegi': 3,
+  'balik-izgara': 0,
+  'hamsi-tava': 0.3,
+  'ton-baligi': 0,
+  'yogurt': 7,
+  'yogurt-light': 7.5,
+  'ayran': 5.2,
+  'cacik': 5.5,
+  'sut': 9.4,
+  'kefir': 9,
+  'coban-salata': 6,
+  'mevsim-salata': 3.5,
+  'kisir': 4,
+  'piyaz': 4,
+  'salatalik': 2,
+  'domates': 3.2,
+  'elma': 19,
+  'muz': 14.4,
+  'portakal': 12.2,
+  'mandalina': 9.5,
+  'karpuz': 18.6,
+  'uzum': 23,
+  'cilek': 7.3,
+  'kuru-kayisi': 5.3,
+  'hurma': 5.3,
+  'ceviz': 0.1,
+  'badem': 0.5,
+  'findik': 0.6,
+  'leblebi': 2,
+  'protein-bar': 5,
+  'cips': 0.2,
+  'baklava': 11,
+  'sutlac': 22,
+  'kunefe': 30,
+  'cikolata': 13,
+  'dondurma': 21,
+  'cay-sekersiz': 0,
+  'cay-sekerli': 7,
+  'turk-kahvesi': 0,
+  'latte': 17,
+  'portakal-suyu': 17,
+  'kola': 35,
+};
 
 /** Sayılabilen birimler tam sayı (1, 2, 3…) ile, diğerleri yarım porsiyon adımlarıyla girilir. */
 const WHOLE_UNITS: FoodUnit[] = ['adet', 'dilim', 'bardak', 'fincan', 'kutu', 'kaşık'];
@@ -198,4 +291,11 @@ export function searchFoods(query: string, limit = 30): FoodItem[] {
     .filter(food => normalize(food.name).includes(q))
     .sort((a, b) => normalize(a.name).indexOf(q) - normalize(b.name).indexOf(q))
     .slice(0, limit);
+}
+
+/** Şeker alanı eklenmeden önce kaydedilmiş öğünlerde şekeri besin listesinden tamamlar. */
+export function withSugar<T extends { foodId?: string; servings: number; sugar?: number }>(e: T): T {
+  if (e.sugar != null || !e.foodId) return e;
+  const food = TURKISH_FOODS.find(f => f.id === e.foodId);
+  return food ? { ...e, sugar: Math.round(food.sugar * (e.servings || 1) * 10) / 10 } : e;
 }

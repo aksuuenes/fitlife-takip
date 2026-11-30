@@ -76,6 +76,7 @@ export interface PhotoFoodItem {
   protein: number;
   carbs: number;
   fat: number;
+  sugar?: number;
   confidence?: 'yüksek' | 'orta' | 'düşük';
   grams?: number;
 }

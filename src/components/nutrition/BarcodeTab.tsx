@@ -4,12 +4,14 @@ import { PackagedProduct } from '../../lib/nutrition';
 import { isValidBarcode, lookupBarcode, productTotals } from '../../lib/barcode';
 
 export interface BarcodeAdd {
+  code: string;
   name: string;
   portion: string;
   kcal: number;
   protein: number;
   carbs: number;
   fat: number;
+  sugar?: number;
 }
 
 type Stage =
@@ -103,7 +105,7 @@ export default function BarcodeTab({ products, onSaveProduct, onAdd }: {
           onAdd={(grams, label) => {
             onSaveProduct(stage.product);
             const t = productTotals(stage.product, grams);
-            onAdd({ name: stage.product.brand ? `${stage.product.name} (${stage.product.brand})` : stage.product.name, portion: label, ...t });
+            onAdd({ code: stage.product.code, name: stage.product.brand ? `${stage.product.name} (${stage.product.brand})` : stage.product.name, portion: label, ...t });
           }} />
       )}
 

@@ -23,7 +23,7 @@ export const waterGoalFor = (weight?: number) => {
 
 export function buildDay(date: Date, entries: MealEntry[], water: number): DaySummary {
   const t = sumEntries(entries);
-  const byMeal: Record<MealType, number> = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 };
+  const byMeal: Record<MealType, number> = { breakfast: 0, lunch: 0, dinner: 0, snack: 0, dessert: 0 };
   for (const e of entries) byMeal[e.meal] = (byMeal[e.meal] || 0) + (e.kcal || 0);
   return {
     key: toDateKey(date), date, entries, water: water || 0,
@@ -85,7 +85,7 @@ export function periodStats(days: DaySummary[], goals: Goals, waterGoal: number)
   const macroTotal = p + c + fa || 1;
 
   const totalKcal = sum(d => d.kcal) || 1;
-  const mealPct = { breakfast: 0, lunch: 0, dinner: 0, snack: 0 } as Record<MealType, number>;
+  const mealPct = { breakfast: 0, lunch: 0, dinner: 0, snack: 0, dessert: 0 } as Record<MealType, number>;
   for (const k of Object.keys(mealPct) as MealType[]) mealPct[k] = Math.round((sum(d => d.byMeal[k]) / totalKcal) * 100);
 
   const waterDays = days.filter(d => d.water > 0);

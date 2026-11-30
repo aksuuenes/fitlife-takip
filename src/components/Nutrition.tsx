@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Salad, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
+import { Salad, CakeSlice, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MealEntry, MealType } from '../types';
-import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
+import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, withSugar, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
 import { analyzeFoodPhoto, resizeImage, PhotoFoodItem, isAIEnabled } from '../services/aiService';
 import { useMealStore, useNutritionGoals } from '../hooks/useNutrition';
-import { PackagedProduct, QuickFood, addDays, entryToQuick, learnPortions, pushRecent, quickKey, round1, sumEntries, toDateKey, toggleFavorite } from '../lib/nutrition';
+import { PackagedProduct, QuickFood, addDays, mergeEntries, entryToQuick, learnPortions, pushRecent, quickKey, round1, sumEntries, toDateKey, toggleFavorite } from '../lib/nutrition';
 import GoalSheet from './nutrition/GoalSheet';
 import NutritionSummary from './nutrition/NutritionSummary';
 import BarcodeTab from './nutrition/BarcodeTab';
@@ -18,6 +18,7 @@ const MEALS: { type: MealType; label: string; icon: React.ElementType; tint: str
   { type: 'lunch', label: 'Öğle', icon: Soup, tint: 'text-orange-500 bg-orange-50 dark:bg-orange-500/10' },
   { type: 'dinner', label: 'Akşam', icon: Moon, tint: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' },
   { type: 'snack', label: 'Ara Öğün', icon: Apple, tint: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' },
+  { type: 'dessert', label: 'Tatlı', icon: CakeSlice, tint: 'text-pink-500 bg-pink-50 dark:bg-pink-500/10' },
 ];
 
 export default function Nutrition() {
@@ -28,6 +29,7 @@ export default function Nutrition() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [sheetMeal, setSheetMeal] = useState<MealType | null>(null);
+  const [editing, setEditing] = useState<MealEntry | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const store = useMealStore();
   const { goals, body, records, settings, update } = useNutritionGoals();
@@ -43,7 +45,7 @@ export default function Nutrition() {
       setLoading(true);
       try {
         const [list, prev] = await Promise.all([store.load(dateKey), store.load(toDateKey(addDays(date, -1)))]);
-        if (!cancelled) { setEntries(list); setYesterday(prev); }
+        if (!cancelled) { setEntries(mergeEntries(list.map(withSugar))); setYesterday(mergeEntries(prev.map(withSugar))); }
       } catch (e) {
         console.error('Meal fetch error:', e);
       } finally {
@@ -55,7 +57,8 @@ export default function Nutrition() {
 
   const totals = useMemo(() => sumEntries(entries), [entries]);
 
-  const persist = async (next: MealEntry[]) => {
+  const persist = async (raw: MealEntry[]) => {
+    const next = mergeEntries(raw.map(withSugar));
     const prev = entries;
     setEntries(next);
     setSaving(true);
@@ -82,7 +85,7 @@ export default function Nutrition() {
       await persist([...entries, ...withIds]);
     } else {
       const existing = await store.load(key);
-      await store.save(key, [...existing, ...withIds]);
+      await store.save(key, mergeEntries([...existing, ...withIds]));
     }
     setDate(new Date(key + 'T12:00:00'));
     setView('day');
@@ -98,6 +101,7 @@ export default function Nutrition() {
     persist([...entries, ...list.map((e, i) => ({ ...e, id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`, createdAt: now }))]);
   };
   const removeEntry = (id: string) => persist(entries.filter(e => e.id !== id));
+  const replaceEntry = (next: MealEntry) => persist(entries.map(e => e.id === next.id ? next : e));
 
   const shiftDay = (delta: number) => {
     const d = new Date(date);
@@ -199,6 +203,7 @@ export default function Nutrition() {
             <MacroBar label="Protein" value={totals.protein} goal={goals.protein} color="bg-sky-500" />
             <MacroBar label="Karbonhidrat" value={totals.carbs} goal={goals.carbs} color="bg-amber-500" />
             <MacroBar label="Yağ" value={totals.fat} goal={goals.fat} color="bg-rose-400" />
+            <MacroBar label="Şeker" value={totals.sugar} goal={sugarLimit(goals.kcal)} color="bg-pink-400" suffix="üst sınır" />
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
               <button onClick={() => setGoalOpen(true)} className="flex items-center gap-2 text-[11px] font-bold text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">
@@ -251,16 +256,19 @@ export default function Nutrition() {
                         exit={{ opacity: 0, height: 0 }}
                         className="flex items-center gap-3 px-4 py-2.5 border-b last:border-b-0 border-slate-50 dark:border-slate-800/60"
                       >
-                        <div className="flex-1 min-w-0">
+                        <button type="button" onClick={() => setEditing(item)} className="flex-1 min-w-0 text-left" aria-label={`${item.name} düzenle`}>
                           <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
                             {item.source === 'photo' && <Camera className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-label="Fotoğraftan tahmin" />}
                             <span className="truncate">{item.name}</span>
                           </p>
                           <p className="text-[11px] text-slate-400 truncate">
-                            {servingsText(item.servings, item.unit, item.portion)} · P {round1(item.protein)} · K {round1(item.carbs)} · Y {round1(item.fat)}
+                            {servingsText(item.servings, item.unit, item.portion)} · P {round1(item.protein)} · K {round1(item.carbs)} · Y {round1(item.fat)}{item.sugar != null ? ` · Ş ${round1(item.sugar)}` : ''}
                           </p>
-                        </div>
+                        </button>
                         <span className="text-xs font-black text-slate-600 dark:text-slate-300 tabular-nums">{Math.round(item.kcal)}</span>
+                        <button onClick={() => setEditing(item)} className="p-1.5 rounded-lg text-slate-300 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10" aria-label="Düzenle">
+                          <Pencil className="w-4 h-4" />
+                        </button>
                         <button onClick={() => removeEntry(item.id)} className="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/10" aria-label="Sil">
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -273,6 +281,17 @@ export default function Nutrition() {
           );
         })}
       </div>
+
+      <AnimatePresence>
+        {editing && (
+          <EntryEditor
+            entry={editing}
+            onClose={() => setEditing(null)}
+            onSave={next => { replaceEntry(next); setEditing(null); }}
+            onDelete={() => { removeEntry(editing.id); setEditing(null); }}
+          />
+        )}
+      </AnimatePresence>
 
       {saving && (
         <p className="text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-center gap-1.5">
@@ -310,13 +329,16 @@ export default function Nutrition() {
   );
 }
 
-function MacroBar({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
+/** Şeker için üst sınır: günlük kalorinin %10'u (DSÖ önerisi). */
+const sugarLimit = (kcal: number) => Math.round((kcal * 0.1) / 4);
+
+function MacroBar({ label, value, goal, color, suffix }: { label: string; value: number; goal: number; color: string; suffix?: string }) {
   const pct = goal > 0 ? Math.min((value / goal) * 100, 100) : 0;
   return (
     <div>
       <div className="flex justify-between text-[11px] font-bold mb-1">
         <span className="text-slate-600 dark:text-slate-300">{label}</span>
-        <span className="text-slate-400 tabular-nums">{Math.round(value)} / {goal} g</span>
+        <span className={`tabular-nums ${suffix && value > goal ? 'text-rose-500' : 'text-slate-400'}`}>{Math.round(value)} / {goal} g{suffix ? ` ${suffix}` : ''}</span>
       </div>
       <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
         <motion.div className={`h-full rounded-full ${color}`} initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.5 }} />
@@ -328,7 +350,7 @@ function MacroBar({ label, value, goal, color }: { label: string; value: number;
 type NewEntry = Omit<MealEntry, 'id' | 'createdAt'>;
 
 const foodToQuick = (f: FoodItem): QuickFood => ({
-  foodId: f.id, name: f.name, portion: f.portion, unit: f.unit, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat,
+  foodId: f.id, name: f.name, portion: f.portion, unit: f.unit, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, sugar: f.sugar,
 });
 
 function FoodRow({ item, fav, onPick, onQuickAdd }: { item: QuickFood; fav: boolean; onPick: () => void; onQuickAdd: () => void }) {
@@ -392,7 +414,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
   const [category, setCategory] = useState<FoodCategory | 'all'>('all');
   const [selected, setSelected] = useState<QuickFood | null>(null);
   const [servings, setServings] = useState(1);
-  const [custom, setCustom] = useState({ name: '', kcal: '', protein: '', carbs: '', fat: '' });
+  const [custom, setCustom] = useState({ name: '', kcal: '', protein: '', carbs: '', fat: '', sugar: '' });
 
   const mealLabel = MEALS.find(m => m.type === meal)?.label;
   const results = useMemo(() => {
@@ -408,6 +430,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
   const toEntry = (q: QuickFood, n: number): NewEntry => ({
     meal, foodId: q.foodId, name: q.name, portion: q.portion, unit: q.unit, servings: n,
     kcal: round1(q.kcal * n), protein: round1(q.protein * n), carbs: round1(q.carbs * n), fat: round1(q.fat * n),
+    ...(q.sugar != null ? { sugar: round1(q.sugar * n) } : {}),
   });
   const addSelected = () => { if (selected) onAdd(toEntry(selected, servings)); };
   const copyYesterday = () => onAddMany(yesterday.map(({ id, createdAt, ...rest }) => ({ ...rest, meal })));
@@ -418,6 +441,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
     onAdd({
       meal, name: custom.name.trim(), portion: '1 porsiyon', servings: 1, kcal,
       protein: Number(custom.protein) || 0, carbs: Number(custom.carbs) || 0, fat: Number(custom.fat) || 0,
+      ...(custom.sugar.trim() ? { sugar: Number(custom.sugar.replace(',', '.')) || 0 } : {}),
     });
   };
 
@@ -517,15 +541,16 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
                 <button onClick={() => setServings(s => Math.min(20, s + unitStep(selected.unit)))} className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Artır"><Plus className="w-4 h-4" /></button>
               </div>
             </div>
-            <div className="grid grid-cols-4 gap-2 text-center">
-              {[
+            <div className={`grid ${selected.sugar != null ? 'grid-cols-5' : 'grid-cols-4'} gap-2 text-center`}>
+              {([
                 ['kcal', selected.kcal * servings, 'text-emerald-600 dark:text-emerald-400'],
                 ['Protein', selected.protein * servings, 'text-sky-500'],
                 ['Karb.', selected.carbs * servings, 'text-amber-500'],
                 ['Yağ', selected.fat * servings, 'text-rose-400'],
-              ].map(([l, v, c]) => (
+                ...(selected.sugar != null ? [['Şeker', selected.sugar * servings, 'text-pink-500']] : []),
+              ] as [string, number, string][]).map(([l, v, c]) => (
                 <div key={l as string} className="bg-slate-50 dark:bg-slate-800 rounded-2xl py-3">
-                  <p className={`text-lg font-black tabular-nums ${c}`}>{l === 'kcal' ? Math.round(v as number) : round1(v as number)}</p>
+                  <p className={`${selected.sugar != null ? 'text-base' : 'text-lg'} font-black tabular-nums ${c}`}>{l === 'kcal' ? Math.round(v as number) : round1(v as number)}</p>
                   <p className="text-[10px] font-bold text-slate-400">{l}{l !== 'kcal' ? ' (g)' : ''}</p>
                 </div>
               ))}
@@ -538,7 +563,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
 
         {tab === 'barcode' && (
           <BarcodeTab products={products} onSaveProduct={onSaveProduct}
-            onAdd={(b) => onAdd({ meal, name: b.name, portion: b.portion, servings: 1, kcal: b.kcal, protein: b.protein, carbs: b.carbs, fat: b.fat })} />
+            onAdd={(b) => onAdd({ meal, foodId: `barcode:${b.code}`, name: b.name, portion: b.portion, servings: 1, kcal: b.kcal, protein: b.protein, carbs: b.carbs, fat: b.fat, ...(b.sugar != null ? { sugar: b.sugar } : {}) })} />
         )}
         {tab === 'photo' && photoEnabled && <PhotoTab meal={meal} onAddMany={onAddMany} portionMemory={portionMemory} onLearn={onLearnPortions} />}
 
@@ -551,6 +576,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
               <Field label="Karb. (g)" value={custom.carbs} onChange={v => setCustom(c => ({ ...c, carbs: v }))} placeholder="0" />
               <Field label="Yağ (g)" value={custom.fat} onChange={v => setCustom(c => ({ ...c, fat: v }))} placeholder="0" />
             </div>
+            <Field label="Şeker (g) — biliyorsan" value={custom.sugar} onChange={v => setCustom(c => ({ ...c, sugar: v }))} placeholder="—" />
             <button onClick={addCustom} disabled={!custom.name.trim() || custom.kcal === ''}
               className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black disabled:opacity-40 transition-all">
               Ekle
@@ -583,11 +609,11 @@ function scaleItem(it: ReviewItem) {
   if (it.food) {
     return {
       kcal: it.food.kcal * it.servings, protein: it.food.protein * it.servings,
-      carbs: it.food.carbs * it.servings, fat: it.food.fat * it.servings,
+      carbs: it.food.carbs * it.servings, fat: it.food.fat * it.servings, sugar: it.food.sugar * it.servings as number | undefined,
     };
   }
   const k = it.baseServings > 0 ? it.servings / it.baseServings : 1;
-  return { kcal: it.kcal * k, protein: it.protein * k, carbs: it.carbs * k, fat: it.fat * k };
+  return { kcal: it.kcal * k, protein: it.protein * k, carbs: it.carbs * k, fat: it.fat * k, sugar: it.sugar != null ? it.sugar * k : undefined };
 }
 
 function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
@@ -628,6 +654,7 @@ function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
           portion: food?.portion || it.portion || '1 porsiyon',
           kcal: Number(it.kcal) || 0, protein: Number(it.protein) || 0,
           carbs: Number(it.carbs) || 0, fat: Number(it.fat) || 0,
+          sugar: it.sugar != null && Number.isFinite(Number(it.sugar)) ? Number(it.sugar) : undefined,
           servings, baseServings: servings, aiServings, personalized: !!factor && servings !== aiServings,
           food, key: `${i}-${it.name}`, checked: true,
         };
@@ -657,6 +684,7 @@ function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
         meal, foodId: it.food?.id, name: it.name, portion: it.food ? it.food.portion : it.portion, unit: it.food?.unit,
         servings: it.food ? it.servings : 1,
         kcal: round1(v.kcal), protein: round1(v.protein), carbs: round1(v.carbs), fat: round1(v.fat),
+        ...(v.sugar != null ? { sugar: round1(v.sugar) } : {}),
         source: 'photo' as const,
       };
     }));
@@ -777,5 +805,89 @@ function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
         </>
       )}
     </div>
+  );
+}
+
+/** Eklenmiş bir öğün kaydını düzenler: miktar, öğün ve kalori. */
+function EntryEditor({ entry, onClose, onSave, onDelete }: {
+  entry: MealEntry;
+  onClose: () => void;
+  onSave: (next: MealEntry) => void;
+  onDelete: () => void;
+}) {
+  const step = unitStep(entry.unit);
+  const [servings, setServings] = useState(entry.servings || 1);
+  const [meal, setMeal] = useState<MealType>(entry.meal);
+  const [kcalText, setKcalText] = useState(String(Math.round(entry.kcal)));
+  const [kcalTouched, setKcalTouched] = useState(false);
+
+  const perServing = entry.kcal / (entry.servings || 1);
+  const changeServings = (next: number) => {
+    const v = Math.min(20, Math.max(step, Math.round(next / step) * step));
+    setServings(v);
+    if (!kcalTouched) setKcalText(String(Math.round(perServing * v)));
+  };
+
+  const kcal = Math.max(0, Number(kcalText.replace(',', '.')) || 0);
+  const ratio = entry.kcal > 0 ? kcal / entry.kcal : servings / (entry.servings || 1);
+  const preview = {
+    protein: entry.protein * ratio, carbs: entry.carbs * ratio, fat: entry.fat * ratio,
+    ...(entry.sugar != null ? { sugar: entry.sugar * ratio } : {}),
+  };
+
+  const save = () => onSave({ ...entry, meal, servings, kcal, ...preview });
+
+  return (
+    <BottomSheet onClose={onClose}>
+      <div className="px-5 pt-5 pb-5 space-y-4 overflow-y-auto">
+        <div className="flex items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xl font-display font-black text-slate-900 dark:text-white">{entry.name}</h3>
+            <p className="text-xs text-slate-400">{entry.portion}</p>
+          </div>
+          <button onClick={onClose} className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Kapat"><X className="w-5 h-5" /></button>
+        </div>
+
+        <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-2xl p-3">
+          <span className="text-sm font-bold text-slate-600 dark:text-slate-300">{unitTitle(entry.unit)}</span>
+          <div className="flex items-center gap-3">
+            <button onClick={() => changeServings(servings - step)} className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Azalt"><Minus className="w-4 h-4" /></button>
+            <span className="w-10 text-center text-lg font-black tabular-nums">{String(servings).replace('.', ',')}</span>
+            <button onClick={() => changeServings(servings + step)} className="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Artır"><Plus className="w-4 h-4" /></button>
+          </div>
+        </div>
+
+        <div>
+          <p className="text-xs font-bold text-slate-500 mb-2">Öğün</p>
+          <div className="grid grid-cols-5 gap-1.5">
+            {MEALS.map(m => (
+              <button key={m.type} onClick={() => setMeal(m.type)}
+                className={`py-2 rounded-xl text-[11px] font-bold border transition-colors whitespace-nowrap ${meal === m.type ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label className="block">
+          <span className="text-xs font-bold text-slate-500">Kalori (kcal)</span>
+          <input
+            type="number" inputMode="numeric" min={0} value={kcalText}
+            onChange={e => { setKcalText(e.target.value); setKcalTouched(true); }}
+            className="mt-1.5 w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold tabular-nums outline-none"
+          />
+          <span className="block mt-1 text-[11px] text-slate-400">
+            Protein {round1(preview.protein)} g · Karb. {round1(preview.carbs)} g · Yağ {round1(preview.fat)} g{preview.sugar != null ? ` · Şeker ${round1(preview.sugar)} g` : ''}
+          </span>
+        </label>
+
+        <button onClick={save} className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black active:scale-[0.99] transition-all">
+          Kaydet
+        </button>
+        <button onClick={onDelete} className="w-full py-3 rounded-2xl text-rose-500 font-bold hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center justify-center gap-1.5">
+          <Trash2 className="w-4 h-4" /> Sil
+        </button>
+      </div>
+    </BottomSheet>
   );
 }
