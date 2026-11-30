@@ -136,7 +136,7 @@ export default function WaterTracker() {
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}
             className={`h-full rounded-xl flex items-center justify-end px-4 transition-colors relative z-10 ${
-              isGoalReached ? 'bg-emerald-500 shadow-[0_4px_12px_rgba(16,185,129,0.2)]' : 'bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-600 dark:to-indigo-500 shadow-[0_4px_12px_rgba(79,70,229,0.2)] dark:shadow-none'
+              isGoalReached ? 'bg-emerald-500 shadow-[0_4px_12px_rgba(16,185,129,0.2)]' : 'bg-indigo-500 dark:bg-indigo-600 shadow-[0_4px_12px_rgba(79,70,229,0.2)] dark:shadow-none'
             }`}
           >
             {progress > 15 && (

@@ -126,7 +126,7 @@ export default function Workout() {
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white dark:bg-slate-900 w-full max-w-lg p-6 md:p-8 rounded-[36px] shadow-2xl border border-slate-100 dark:border-slate-800 my-8 space-y-6 text-center"
+          className="bg-white dark:bg-slate-900 w-full max-w-lg p-6 md:p-8 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800 my-8 space-y-6 text-center"
         >
           <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 className="w-10 h-10" />
@@ -264,8 +264,8 @@ export default function Workout() {
       <main className="flex-1 overflow-y-auto p-4 md:p-8 relative">
         {/* Background Elements for an athletic feel */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-1/4 -left-20 w-64 h-64 bg-blue-100/30 rounded-full blur-3xl animate-pulse" />
-          <div className="absolute bottom-1/4 -right-20 w-64 h-64 bg-emerald-100/30 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute top-1/4 -left-20 w-64 h-64 bg-blue-100/30 rounded-full hidden blur-3xl animate-pulse" />
+          <div className="absolute bottom-1/4 -right-20 w-64 h-64 bg-emerald-100/30 rounded-full hidden blur-3xl animate-pulse" />
         </div>
 
         <div className="max-w-7xl mx-auto w-full flex flex-col lg:flex-row items-stretch justify-center gap-8 md:gap-10 relative z-10 h-full">
@@ -281,7 +281,7 @@ export default function Workout() {
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   exit={{ y: -30, opacity: 0, scale: 0.97 }}
                   transition={{ type: "spring", damping: 25, stiffness: 120 }}
-                  className="bg-white p-6 md:p-8 rounded-[36px] shadow-xl border border-slate-100/80 md:backdrop-blur- relative flex flex-col justify-between h-full"
+                  className="bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-slate-100/80 md:backdrop-blur- relative flex flex-col justify-between h-full"
                 >
                   {/* Phase Accent */}
                   <div className={`absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 rounded-full opacity-[0.03] ${
@@ -289,7 +289,7 @@ export default function Workout() {
                   }`} />
                   
                   {/* Animation Container */}
-                  <div className="w-full aspect-square md:aspect-[16/9] bg-slate-950 rounded-[28px] overflow-hidden flex items-center justify-center relative shadow-inner">
+                  <div className="w-full aspect-square md:aspect-[16/9] bg-slate-950 rounded-2xl overflow-hidden flex items-center justify-center relative shadow-inner">
                     {phase === 'REST' ? (
                       <BreathingAnimation />
                     ) : currentExercise.image ? (
@@ -393,7 +393,7 @@ export default function Workout() {
           </div>
 
           {/* Action Area (Timer Controls) */}
-          <div className="w-full lg:w-80 flex flex-col items-center justify-center bg-white p-6 md:p-8 rounded-[36px] shadow-xl border border-slate-100/80 gap-6 md:gap-8 self-center lg:self-stretch">
+          <div className="w-full lg:w-80 flex flex-col items-center justify-center bg-white p-6 md:p-8 rounded-3xl shadow-xl border border-slate-100/80 gap-6 md:gap-8 self-center lg:self-stretch">
             {/* Circular Countdown with enhanced styling */}
             <div className="relative w-56 h-56 flex items-center justify-center">
               <svg className="w-full h-full transform -rotate-90">

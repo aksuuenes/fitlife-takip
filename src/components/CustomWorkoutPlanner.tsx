@@ -260,7 +260,7 @@ export default function CustomWorkoutPlanner() {
                 <span className="text-xs font-bold uppercase tracking-wider">Planlar Yükleniyor...</span>
               </div>
             ) : routines.length === 0 ? (
-              <div className="bg-white dark:bg-slate-900 rounded-[32px] border border-slate-100 dark:border-slate-800 p-10 md:p-16 text-center shadow-sm">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-10 md:p-16 text-center shadow-sm">
                 <div className="w-16 h-16 bg-slate-50 dark:bg-slate-950/40 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-400 dark:text-slate-600 border border-slate-100 dark:border-slate-805">
                   <Dumbbell className="w-8 h-8" />
                 </div>
@@ -344,7 +344,7 @@ export default function CustomWorkoutPlanner() {
           >
             {/* Editor Right / Bottom Panel - Chosen Exercises (Span 5) */}
             <div className="lg:col-span-5 space-y-6 order-2 lg:order-1">
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
                 <div>
                   <h3 className="font-display font-black text-base text-slate-900 dark:text-white">📋 Rutin Detayları & Sıralama</h3>
                   <p className="text-xs text-slate-400 dark:text-slate-505 font-medium mt-0.5">Eklediğiniz hareketleri sıralayın ve yönetin</p>
@@ -462,7 +462,7 @@ export default function CustomWorkoutPlanner() {
 
             {/* Left/Main Panel - DB Browser (Span 7) */}
             <div className="lg:col-span-12 lg:col-span-7 space-y-6 order-1 lg:order-2">
-              <div className="bg-white dark:bg-slate-900 p-6 rounded-[32px] border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
+              <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm space-y-5">
                 <div className="flex justify-between items-center flex-wrap gap-2">
                   <div>
                     <h3 className="font-display font-black text-base text-slate-900 dark:text-white">🏋️ Egzersiz Kütüphanesi</h3>

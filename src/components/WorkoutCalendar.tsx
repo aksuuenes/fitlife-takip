@@ -110,7 +110,7 @@ export default function WorkoutCalendar() {
         onClick={() => setSelectedDateStr(dateStr)}
         className={`h-8 w-8 mx-auto rounded-full font-mono text-[11px] font-black transition-all flex flex-col items-center justify-center relative cursor-pointer active:scale-95 hover:scale-105 ${
           isSelected 
-            ? 'bg-gradient-to-tr from-indigo-600 to-indigo-700 text-white dark:from-emerald-450 dark:to-teal-500 dark:text-slate-950 shadow-lg shadow-indigo-150/40 dark:shadow-none ring-2 ring-indigo-555/20' 
+            ? 'bg-indigo-600 text-white dark:from-emerald-450 dark:to-teal-500 dark:text-slate-950 shadow-lg shadow-indigo-150/40 dark:shadow-none ring-2 ring-indigo-555/20' 
             : isToday 
               ? 'bg-indigo-50/70 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-200/50 dark:border-indigo-800/40 font-extrabold'
               : 'text-slate-750 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
@@ -141,13 +141,13 @@ export default function WorkoutCalendar() {
         
         {/* Calendar Core Section */}
         <div className="xl:col-span-2 space-y-5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-display font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+              <h2 className="text-xl font-display font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
                 <Calendar className="w-5.5 h-5.5 text-indigo-600 dark:text-indigo-450" />
                 Antrenman Takvimi
               </h2>
-              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Spor yaptığınız günleri ve detaylarını görün</p>
+              <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">Spor yaptığın günler ve detayları</p>
             </div>
             <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950/40 border border-slate-100 dark:border-slate-800/60 p-1.5 rounded-xl">
               <button 
@@ -169,7 +169,7 @@ export default function WorkoutCalendar() {
           </div>
 
           {/* Stats Bar */}
-          <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-500/5 to-indigo-500/5 dark:from-emerald-950/10 dark:to-indigo-950/10 p-3.5 border border-emerald-100/30 dark:border-emerald-900/10 rounded-2xl">
+          <div className="flex items-center gap-3 bg-emerald-500/5 dark:bg-emerald-950/10 p-3.5 border border-emerald-100/30 dark:border-emerald-900/10 rounded-2xl">
             <Award className="w-5 h-5 text-emerald-500" />
             <div>
               <p className="text-[10px] font-black uppercase text-slate-400 tracking-wider">BU AYIN BAŞARISI</p>
@@ -199,7 +199,7 @@ export default function WorkoutCalendar() {
         </div>
 
         {/* Selected Day Details Pane */}
-        <div className="w-full xl:col-span-1 bg-gradient-to-br from-slate-50/50 to-white/90 dark:from-slate-900/30 dark:to-slate-950/50 hover:bg-slate-50/80 dark:hover:bg-slate-950/40 border border-slate-100 dark:border-slate-800/80 rounded-[32px] p-6 md:p-8 transition-all duration-300 flex flex-col justify-between min-h-[380px] shadow-sm">
+        <div className="w-full xl:col-span-1 bg-slate-50/50 dark:bg-slate-900/30 hover:bg-slate-50/80 dark:hover:bg-slate-950/40 border border-slate-100 dark:border-slate-800/80 rounded-3xl p-6 md:p-8 transition-all duration-300 flex flex-col justify-between min-h-[380px] shadow-sm">
           <div className="space-y-6">
             <div className="pb-4 border-b border-slate-150 dark:border-slate-800/80">
               <span className="text-[9px] font-mono font-extrabold uppercase tracking-widest text-indigo-650 dark:text-emerald-450 block">SEÇİLEN GÜN</span>
@@ -218,7 +218,7 @@ export default function WorkoutCalendar() {
                   className="space-y-5 text-left"
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-tr from-emerald-500 to-teal-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-100/50 dark:shadow-none shrink-0 border border-emerald-400/20 mt-0.5">
+                    <div className="w-12 h-12 bg-emerald-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-emerald-100/50 dark:shadow-none shrink-0 border border-emerald-400/20 mt-0.5">
                       <Dumbbell className="w-6 h-6" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -261,7 +261,7 @@ export default function WorkoutCalendar() {
 
                   {/* User custom notes if logged */}
                   {selectedWorkout.note && (
-                    <div className="bg-gradient-to-br from-indigo-500/[0.03] to-indigo-500/[0.07] dark:from-slate-900/60 dark:to-indigo-950/20 border border-indigo-100/20 dark:border-slate-800 p-4 rounded-2xl relative overflow-hidden">
+                    <div className="bg-indigo-500/[0.03] dark:bg-slate-900/60 border border-indigo-100/20 dark:border-slate-800 p-4 rounded-2xl relative overflow-hidden">
                       <span className="text-[9px] font-mono font-extrabold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block mb-1">GÜNÜN NOTU 📓</span>
                       <p className="text-xs text-slate-750 dark:text-slate-350 italic font-medium leading-relaxed">
                         "{selectedWorkout.note}"
@@ -289,10 +289,6 @@ export default function WorkoutCalendar() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-          
-          <div className="pt-4 border-t border-slate-100 dark:border-slate-800/80 text-center">
-             <span className="text-[9px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest block">FİTLİFE YÜKSEK YAŞAM ATLASI ★</span>
           </div>
         </div>
 

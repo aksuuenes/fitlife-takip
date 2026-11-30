@@ -10,12 +10,14 @@ import { useTheme } from '../contexts/ThemeContext';
 import WorkoutTracker from './WorkoutTracker';
 import WaterTracker from './WaterTracker';
 import NutritionTodayCard from './nutrition/NutritionTodayCard';
+import WeekTipsCard from './nutrition/WeekTipsCard';
 import SupplementTracker from './SupplementTracker';
 import MedicationTracker from './MedicationTracker';
 import WorkoutCalendar from './WorkoutCalendar';
 
 import { parseNumber, getBMIStatus } from '../lib/utils';
 const WeightChart = lazy(() => import('./WeightChart'));
+const titleCase = (n: string) => n.split(' ').map(w => w ? w[0].toLocaleUpperCase('tr-TR') + w.slice(1) : w).join(' ');
 
 export default function Dashboard() {
   const { user, profile, activeProfileId, currentProfile, switchProfile } = useAuth();
@@ -112,7 +114,7 @@ export default function Dashboard() {
         <div>
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-[22px] md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-               Hoş Geldin, {currentProfile?.name || profile?.displayName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Sporcu'} 👋
+               Hoş Geldin, {titleCase(currentProfile?.name || profile?.displayName?.split(' ')[0] || user?.displayName?.split(' ')[0] || 'Sporcu')} 👋
             </h1>
             {profile?.profiles && profile.profiles.length > 1 && (
               <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 text-[10px] font-black uppercase rounded-lg border border-blue-100 dark:border-blue-900/30">
@@ -271,41 +273,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* AI Recommendations Banner */}
-        <section className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 dark:from-slate-950 dark:via-indigo-950 dark:to-slate-950 rounded-2xl text-white p-7 shadow-xl shadow-indigo-950/20 dark:shadow-none flex flex-col justify-between overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none" />
-          
-          <div>
-            <div className="flex items-center gap-2 mb-6">
-              <span className="p-2 bg-white/5 border border-white/10 rounded-xl text-yellow-500 text-lg">✨</span>
-              <h2 className="text-lg font-display font-black tracking-tight text-white">
-                Sana Özel Öneriler
-              </h2>
-            </div>
-            <div className="space-y-5">
-              <div className="border-l-2 border-indigo-500 pl-4 py-0.5">
-                <div className="text-sm font-bold text-slate-100 mb-1">Gelişim Seviyesi</div>
-                <p className="text-xs text-slate-300 leading-relaxed font-medium">
-                  {latestRecord 
-                    ? `Ağırlık trendinizin ${weightChange === 0 ? 'stabil' : weightChange > 0 ? 'yukarı' : 'aşağı'} yönde seyrettiği gözlemleniyor. Kalori dengenizi korumaya odaklanın.`
-                    : 'Henüz sağlık kaydı yapmadınız. İlk ölçümünüzü kaydederek kişisel analizleri alabilirsiniz.'}
-                </p>
-              </div>
-              <div className="border-l-2 border-emerald-500 pl-4 py-0.5">
-                <div className="text-sm font-bold text-slate-100 mb-1">Aktif Kalma & Hidrasyon</div>
-                <p className="text-xs text-slate-300 leading-relaxed font-medium">
-                  Metabolizma hızınızı korumak ve kas onarımını desteklemek için su sayacını kullanarak günlük su hedefini takip edin!
-                </p>
-              </div>
-            </div>
-          </div>
-          <Link 
-            to="/analysis" 
-            className="mt-8 w-full py-3.5 bg-white text-slate-950 rounded-xl font-bold text-xs uppercase tracking-widest text-center hover:bg-slate-100 active:scale-98 transition-all shadow-md shadow-white/5 cursor-pointer"
-          >
-            Detaylı Raporu Gör
-          </Link>
-        </section>
+        <WeekTipsCard weightChange={records.length > 1 ? Math.round(weightChange * 10) / 10 : null} />
       </div>
     </div>
   );

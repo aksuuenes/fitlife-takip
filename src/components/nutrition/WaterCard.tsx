@@ -55,7 +55,7 @@ export default function WaterCard({ date, weight }: { date: Date; weight?: numbe
           <Minus className="w-4 h-4" />
         </button>
         <button onClick={() => change(GLASS)} aria-label="1 bardak ekle"
-          className="h-9 px-3 rounded-xl bg-sky-500 active:bg-sky-600 text-white text-xs font-black flex items-center gap-1">
+          className="h-9 px-3 rounded-xl bg-emerald-600 active:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
           <Plus className="w-3.5 h-3.5" /> {GLASS} ml
         </button>
       </div>

@@ -347,7 +347,7 @@ export default function HealthForm() {
         <div className="mt-8 p-4 bg-slate-50/70 rounded-2xl border border-slate-100 flex items-start">
           <Info className="h-4.5 w-4.5 text-indigo-500 mr-2.5 mt-0.5 shrink-0" />
           <p className="text-[11px] text-slate-400 leading-relaxed font-semibold">
-            Verileriniz giriş yaptıysanız hesabınızda (Firebase), misafir modundaysanız yalnızca bu cihazda saklanır.
+            Verilerin giriş yaptıysan hesabında, misafir modundaysan yalnızca bu cihazda saklanır.
             Gelişim grafikleriniz, kalori hedefiniz ve analizleriniz bu kayıtlardan hesaplanır.
           </p>
         </div>

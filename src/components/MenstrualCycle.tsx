@@ -158,7 +158,7 @@ export default function MenstrualCycle() {
       </AnimatePresence>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-950/30 dark:to-pink-900/20 p-6 rounded-3xl border border-rose-100 dark:border-rose-900/30">
+        <div className="bg-rose-50 dark:bg-rose-950/30 p-6 rounded-3xl border border-rose-100 dark:border-rose-900/30">
           <div className="flex items-center gap-3 text-rose-600 dark:text-rose-400 mb-2">
             <Clock className="w-5 h-5" />
             <h3 className="font-bold">Ortalama Döngü</h3>
@@ -169,7 +169,7 @@ export default function MenstrualCycle() {
           <p className="text-sm text-rose-600/70 dark:text-rose-400/70 mt-1">İki başlangıç tarihi arası süre</p>
         </div>
 
-        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-950/30 dark:to-blue-900/20 p-6 rounded-3xl border border-indigo-100 dark:border-indigo-900/30">
+        <div className="bg-indigo-50 dark:bg-indigo-950/30 p-6 rounded-3xl border border-indigo-100 dark:border-indigo-900/30">
           <div className="flex items-center gap-3 text-indigo-600 dark:text-indigo-400 mb-2">
             <CalendarIcon className="w-5 h-5" />
             <h3 className="font-bold">Ortalama Kanama</h3>
@@ -180,7 +180,7 @@ export default function MenstrualCycle() {
           <p className="text-sm text-indigo-600/70 dark:text-indigo-400/70 mt-1">Ortalama kanama süresi</p>
         </div>
 
-        <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-900/20 p-6 rounded-3xl border border-emerald-100 dark:border-emerald-900/30">
+        <div className="bg-emerald-50 dark:bg-emerald-950/30 p-6 rounded-3xl border border-emerald-100 dark:border-emerald-900/30">
           <div className="flex items-center gap-3 text-emerald-600 dark:text-emerald-400 mb-2">
             <AlertCircle className="w-5 h-5" />
             <h3 className="font-bold">Tahmini Sonraki</h3>

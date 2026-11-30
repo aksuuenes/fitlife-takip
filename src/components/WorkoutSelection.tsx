@@ -157,14 +157,14 @@ export default function WorkoutSelection() {
               {/* Günün Özel Elite Antrenmanları */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 {/* Core Card */}
-                <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-6 rounded-[32px] border border-slate-800 shadow-xl relative overflow-hidden group flex flex-col justify-between">
+                <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden group flex flex-col justify-between">
                   {/* Accent highlights */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full blur-3xl group-hover:bg-orange-500/20 transition-all duration-500 pointer-events-none" />
-                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full hidden blur-3xl group-hover:bg-orange-500/20 transition-all duration-500 pointer-events-none" />
+                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-indigo-500/10 rounded-full hidden blur-3xl pointer-events-none" />
                   
                   <div className="relative z-10 space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-1 bg-gradient-to-r from-orange-500 to-amber-500 text-slate-950 text-[9px] font-black uppercase rounded-lg tracking-widest">
+                      <span className="px-3 py-1 bg-orange-500 text-slate-950 text-[9px] font-black uppercase rounded-lg tracking-widest">
                         GÜNÜN PROGRAMI
                       </span>
                       <div className="flex gap-1 items-center font-mono text-[9px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
@@ -214,14 +214,14 @@ export default function WorkoutSelection() {
                 </div>
 
                 {/* Yoga Card */}
-                <div className="bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-6 rounded-[32px] border border-slate-800 shadow-xl relative overflow-hidden group flex flex-col justify-between">
+                <div className="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden group flex flex-col justify-between">
                   {/* Accent highlights */}
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition-all duration-500 pointer-events-none" />
-                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full hidden blur-3xl group-hover:bg-emerald-500/20 transition-all duration-500 pointer-events-none" />
+                  <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-teal-500/10 rounded-full hidden blur-3xl pointer-events-none" />
                   
                   <div className="relative z-10 space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 text-[9px] font-black uppercase rounded-lg tracking-widest">
+                      <span className="px-3 py-1 bg-emerald-500 text-slate-950 text-[9px] font-black uppercase rounded-lg tracking-widest">
                         GÜNÜN YOGA AKIŞI
                       </span>
                       <div className="flex gap-1 items-center font-mono text-[9px] text-emerald-400 font-bold bg-emerald-555/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
@@ -296,7 +296,7 @@ export default function WorkoutSelection() {
                   <button
                     key={opt.id}
                     onClick={() => { setEnergy(opt.id as any); setStep(2); }}
-                    className={`flex flex-col items-center gap-4 p-6 rounded-[24px] border-2 text-center transition-all group cursor-pointer ${
+                    className={`flex flex-col items-center gap-4 p-6 rounded-2xl border-2 text-center transition-all group cursor-pointer ${
                       energy === opt.id ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/20' : 'border-slate-100 hover:border-slate-200 dark:border-slate-800 dark:hover:border-slate-700'
                     }`}
                   >
@@ -332,7 +332,7 @@ export default function WorkoutSelection() {
                   <button
                     key={opt.id}
                     onClick={() => { setGoal(opt.id as any); setStep(3); }}
-                    className={`flex items-center gap-6 p-6 rounded-[24px] border-2 text-left transition-all ${
+                    className={`flex items-center gap-6 p-6 rounded-2xl border-2 text-left transition-all ${
                       goal === opt.id ? 'border-emerald-600 bg-emerald-50 shadow-md' : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
@@ -368,7 +368,7 @@ export default function WorkoutSelection() {
                   <button
                     key={opt.id}
                     onClick={() => { setLevel(opt.id as any); setStep(4); }}
-                    className={`p-6 rounded-[24px] border-2 text-left transition-all ${
+                    className={`p-6 rounded-2xl border-2 text-left transition-all ${
                       level === opt.id ? 'border-purple-600 bg-purple-50 shadow-md' : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
@@ -406,8 +406,8 @@ export default function WorkoutSelection() {
                   <button
                     key={opt.id}
                     onClick={() => { setFocus(opt.id as any); setStep(5); }}
-                    className={`p-6 rounded-[24px] border-2 text-center transition-all ${
-                      opt.id === 'yoga' ? 'col-span-2 bg-gradient-to-r from-teal-50/40 via-emerald-50/30 to-blue-50/40' : ''
+                    className={`p-6 rounded-2xl border-2 text-center transition-all ${
+                      opt.id === 'yoga' ? 'col-span-2 bg-teal-50/40' : ''
                     } ${
                       focus === opt.id 
                         ? 'border-orange-500 bg-orange-50 shadow-md ring-2 ring-orange-500/10' 
@@ -439,7 +439,7 @@ export default function WorkoutSelection() {
                   <button
                     key={opt.id}
                     onClick={() => toggleEquipment(opt.id as EquipmentType)}
-                    className={`flex items-center justify-between p-6 rounded-[24px] border-2 transition-all ${
+                    className={`flex items-center justify-between p-6 rounded-2xl border-2 transition-all ${
                       selectedEquipment.includes(opt.id as any) ? 'border-emerald-600 bg-emerald-50' : 'border-slate-100 hover:border-slate-200'
                     }`}
                   >
@@ -458,7 +458,7 @@ export default function WorkoutSelection() {
 
               <button 
                 onClick={handleStart}
-                className="w-full py-5 bg-slate-900 text-white rounded-[24px] font-black text-lg shadow-2xl hover:bg-slate-800 transition-all flex items-center justify-center group mt-4"
+                className="w-full py-5 bg-slate-900 text-white rounded-2xl font-black text-lg shadow-2xl hover:bg-slate-800 transition-all flex items-center justify-center group mt-4"
               >
                 Antrenmanı Başlat
                 <ChevronRight className="ml-2 w-6 h-6 group-hover:translate-x-1 transition-transform" />
@@ -470,7 +470,7 @@ export default function WorkoutSelection() {
       )}
 
       {activeMode === 'quick' && (
-        <div className="mt-12 p-6 bg-slate-50 border border-slate-100 dark:border-slate-800 dark:bg-slate-900 rounded-[32px] flex items-center justify-between opacity-80 overflow-hidden">
+        <div className="mt-12 p-6 bg-slate-50 border border-slate-100 dark:border-slate-800 dark:bg-slate-900 rounded-3xl flex items-center justify-between opacity-80 overflow-hidden">
           <div className="flex gap-4 items-center">
             <div className="w-8 h-8 bg-white dark:bg-slate-850 rounded-full flex items-center justify-center shadow-sm">
               <Check className="w-4 h-4 text-emerald-500" />

@@ -97,7 +97,7 @@ export default function YogaPosterStudio() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-1 sm:px-4">
       {/* Intro section */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent p-6 rounded-[28px] border border-emerald-500/10">
+      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-emerald-500/10 p-6 rounded-2xl border border-emerald-500/10">
         <div>
           <span className="px-3 py-1 bg-emerald-550/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-black uppercase rounded-lg tracking-widest border border-emerald-500/30">
             YOGA ASANAS REHBERİ
@@ -162,7 +162,7 @@ export default function YogaPosterStudio() {
                 className="space-y-6"
               >
                 {/* Visual Beige/Sandy Canvas Poster Card (Styled exactly like Pinterest layout) */}
-                <div className="bg-[#FAF8F5] dark:bg-slate-950/85 p-6 rounded-[36px] border border-[#ECE9E4] dark:border-slate-800 shadow-xl relative overflow-hidden">
+                <div className="bg-[#FAF8F5] dark:bg-slate-950/85 p-6 rounded-3xl border border-[#ECE9E4] dark:border-slate-800 shadow-xl relative overflow-hidden">
                   
                   {/* Watermark Poster Header */}
                   <div className="text-center mb-8 border-b border-[#ECE9E4] dark:border-slate-800 pb-6">
@@ -269,7 +269,7 @@ export default function YogaPosterStudio() {
                 {PRESET_CLASSES.map((preset) => (
                   <div
                     key={preset.id}
-                    className={`p-6 rounded-[28px] border-2 bg-white dark:bg-slate-900 transition-all flex flex-col md:flex-row gap-6 justify-between items-start md:items-center ${
+                    className={`p-6 rounded-2xl border-2 bg-white dark:bg-slate-900 transition-all flex flex-col md:flex-row gap-6 justify-between items-start md:items-center ${
                       selectedPresetId === preset.id 
                         ? 'border-emerald-500 shadow-md ring-1 ring-emerald-500/20' 
                         : 'border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-705'
@@ -351,7 +351,7 @@ export default function YogaPosterStudio() {
                 className="w-full space-y-6"
               >
                 {/* Main spacious Custom Sequence Card */}
-                <div className="bg-white dark:bg-slate-900 p-6 rounded-[28px] border border-slate-100 dark:border-slate-800 shadow-md flex flex-col justify-between min-h-[480px]">
+                <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-md flex flex-col justify-between min-h-[480px]">
                   <div>
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-850 pb-4 mb-6 gap-3">
                       <div>
@@ -495,7 +495,7 @@ export default function YogaPosterStudio() {
         </div>
 
         {/* RIGHT COMPONENT: Visual detailed card of the selected pose (Detailed inspector) */}
-        <div className="lg:col-span-4 bg-[#FAF8F5]/50 dark:bg-slate-900 border border-[#ECE9E4] dark:border-slate-800 p-6 rounded-[28px] shadow-sm sticky top-6">
+        <div className="lg:col-span-4 bg-[#FAF8F5]/50 dark:bg-slate-900 border border-[#ECE9E4] dark:border-slate-800 p-6 rounded-2xl shadow-sm sticky top-6">
           <h3 className="font-mono text-[9px] text-[#A0AEC0] dark:text-slate-400 uppercase tracking-widest font-black flex items-center gap-1.5 select-none mb-4">
             <Info className="w-3 h-3 text-emerald-500" /> Detaylı Asana Analizi
           </h3>
@@ -503,7 +503,7 @@ export default function YogaPosterStudio() {
           {selectedDetailAsana ? (
             <div className="space-y-6">
               {/* Giant visual demonstration */}
-              <div className="bg-slate-950 rounded-[24px] p-6 border border-slate-900 shadow-inner relative h-56 flex items-center justify-center overflow-hidden">
+              <div className="bg-slate-950 rounded-2xl p-6 border border-slate-900 shadow-inner relative h-56 flex items-center justify-center overflow-hidden">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.06)_0%,transparent_75%)] pointer-events-none" />
                 
                 {selectedDetailAsana.image ? (

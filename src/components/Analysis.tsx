@@ -29,7 +29,8 @@ export default function Analysis() {
   const [fetching, setFetching] = useState(true);
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [records, setRecords] = useState<HealthRecord[]>([]);
-  const [activeView, setActiveView] = useState<'garmin' | 'nutrition' | 'ai'>('garmin');
+  const [activeView, setActiveView] = useState<'garmin' | 'nutrition' | 'ai'>(() =>
+    new URLSearchParams(window.location.search).get('tab') === 'beslenme' ? 'nutrition' : 'garmin');
 
   useEffect(() => {
     const fetchRecords = async () => {
@@ -105,7 +106,7 @@ export default function Analysis() {
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 bg-gradient-to-r from-indigo-600 to-indigo-700 text-white text-[9px] font-mono font-extrabold rounded-lg uppercase tracking-widest shadow-md shadow-indigo-100">
+            <span className="px-3 py-1 bg-indigo-600 text-white text-[9px] font-mono font-extrabold rounded-lg uppercase tracking-widest shadow-md shadow-indigo-100">
               ANALİZ & RAPOR
             </span>
           </div>
@@ -313,8 +314,8 @@ export default function Analysis() {
                         className="space-y-6"
                       >
                         {/* Health Score Header */}
-                        <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 p-8 md:p-10 rounded-3xl shadow-xl shadow-indigo-950/20 text-white relative overflow-hidden">
-                           <div className="absolute right-0 top-0 w-1/3 h-full bg-gradient-to-l from-indigo-500/10 to-transparent pointer-events-none"></div>
+                        <div className="bg-slate-900 p-8 md:p-10 rounded-3xl shadow-xl shadow-indigo-950/20 text-white relative overflow-hidden">
+                           <div className="absolute right-0 top-0 w-1/3 h-full hidden pointer-events-none"></div>
                            <div className="flex flex-col md:flex-row md:items-center gap-8 relative z-10">
                               <div className="relative inline-flex items-center justify-center shrink-0">
                                   <svg className="w-32 h-32 transform -rotate-90">
@@ -394,7 +395,7 @@ export default function Analysis() {
                           </div>
                         </div>
 
-                        <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 p-8 rounded-3xl text-white flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative shadow-lg">
+                        <div className="bg-indigo-600 p-8 rounded-3xl text-white flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative shadow-lg">
                           <div className="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
                               <Brain className="w-48 h-48" />
                           </div>

@@ -57,7 +57,7 @@ export default function WorkoutTracker() {
   }, [isCompleted]);
 
   if (loading) return (
-    <div className="bg-white dark:bg-slate-900 p-6 rounded-[32px] border border-slate-200 dark:border-slate-800 shadow-sm animate-pulse transition-colors duration-200">
+    <div className="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm animate-pulse transition-colors duration-200">
        <div className="h-4 w-24 bg-slate-100 dark:bg-slate-800 rounded mb-4" />
        <div className="h-12 w-full bg-slate-50 dark:bg-slate-800/60 rounded-2xl" />
     </div>
@@ -67,7 +67,7 @@ export default function WorkoutTracker() {
     <div className={`relative overflow-hidden p-6 md:p-8 rounded-3xl border transition-all duration-500 ${
       isCompleted 
         ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30 shadow-sm' 
-        : 'bg-gradient-to-br from-indigo-600 to-indigo-700 border-indigo-500 shadow-lg shadow-indigo-100/50 dark:shadow-none'
+        : 'bg-indigo-600 border-indigo-500 shadow-lg shadow-indigo-100/50 dark:shadow-none'
     }`}>
       {/* Background Decoration */}
       <div className={`absolute top-0 right-0 w-32 h-32 -mr-8 -mt-8 rounded-full opacity-10 pointer-events-none ${

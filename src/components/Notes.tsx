@@ -826,7 +826,7 @@ export default function Notes() {
               className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-7xl h-[90vh] flex flex-col border border-slate-100 dark:border-slate-800 shadow-2xl relative overflow-hidden"
             >
               {/* Decorative top gradient bar */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-teal-500 to-[#10b981]" />
+              <div className="h-1.5 w-full bg-emerald-500" />
 
               {/* Modal Top Header Bar */}
               <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-50/50 dark:bg-slate-950/20">
@@ -1279,7 +1279,7 @@ export default function Notes() {
               className="bg-white dark:bg-slate-900 rounded-3xl w-full max-w-5xl max-h-[85vh] flex flex-col border border-slate-100 dark:border-slate-800 shadow-2xl relative overflow-hidden"
             >
               {/* Top border strip */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-[#10b981] to-blue-500" />
+              <div className="h-1.5 w-full bg-indigo-500" />
 
               {/* Header */}
               <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-950/20">

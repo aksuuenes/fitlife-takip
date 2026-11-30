@@ -75,17 +75,17 @@ export default function Layout({ children }: LayoutProps) {
       {/* Sidebar Navigation */}
       <aside className="hidden md:flex w-72 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex-col shrink-0 transition-colors duration-200 relative">
         {/* Subtle decorative futuristic edge lights */}
-        <div className="absolute top-0 right-0 w-[1px] h-full bg-gradient-to-b from-indigo-500/20 via-transparent to-emerald-500/10 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[1px] h-full hidden pointer-events-none" />
 
         <div className="p-8 flex flex-col flex-1 overflow-y-auto">
           {/* Brand Logo Header with Theme Toggle */}
           <div className="flex items-center justify-between gap-3 mb-10">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-tr from-emerald-500 via-indigo-600 to-blue-600 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-md shadow-indigo-100 dark:shadow-none ring-4 ring-indigo-50 dark:ring-indigo-950/20">
+              <div className="w-10 h-10 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-md shadow-indigo-100 dark:shadow-none ring-4 ring-indigo-50 dark:ring-indigo-950/20">
                 F
               </div>
               <div>
-                <span className="font-display font-black text-xl tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 dark:from-white dark:via-indigo-300 dark:to-emerald-400 bg-clip-text text-transparent">FitLife</span>
+                <span className="font-display font-black text-xl tracking-tight text-slate-900 dark:text-white">FitLife</span>
                 <span className="text-[10px] font-mono tracking-widest text-[#10b981] dark:text-emerald-400 font-black block -mt-1 uppercase">Sağlık Takibi</span>
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function Layout({ children }: LayoutProps) {
                   localStorage.removeItem('fitlife_guest_mode');
                   window.location.reload();
                 }}
-                className="w-full mt-3 flex items-center justify-center gap-1.5 py-2 px-3 bg-gradient-to-r from-indigo-600 to-blue-600 text-white font-display font-black text-[9px] uppercase tracking-widest rounded-xl hover:opacity-95 active:scale-98 transition-all cursor-pointer shadow-sm shadow-indigo-150"
+                className="w-full mt-3 flex items-center justify-center gap-1.5 py-2 px-3 bg-indigo-600 text-white font-display font-black text-[9px] uppercase tracking-widest rounded-xl hover:opacity-95 active:scale-98 transition-all cursor-pointer shadow-sm shadow-indigo-150"
               >
                 Giriş Yap / Kayıt Ol
               </button>
@@ -281,7 +281,7 @@ export default function Layout({ children }: LayoutProps) {
         >
           <div className="h-12 px-4 flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 shrink-0 bg-gradient-to-tr from-emerald-500 via-indigo-600 to-blue-600 rounded-lg flex items-center justify-center text-white text-sm font-display font-black italic">
+              <div className="w-7 h-7 shrink-0 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm font-display font-black italic">
                 F
               </div>
               <span className="font-display font-black text-[17px] tracking-tight text-slate-900 dark:text-white truncate">{pageTitle}</span>
@@ -326,7 +326,7 @@ export default function Layout({ children }: LayoutProps) {
             <Link
               to="/add"
               aria-label="Kayıt Ekle"
-              className={`app-icon-btn w-12 h-12 -mt-5 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 bg-gradient-to-tr from-emerald-500 to-teal-400 active:scale-95 transition-transform ${location.pathname === '/add' ? 'ring-4 ring-emerald-500/25' : ''}`}
+              className={`app-icon-btn w-12 h-12 -mt-5 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 bg-emerald-500 active:scale-95 transition-transform ${location.pathname === '/add' ? 'ring-4 ring-emerald-500/25' : ''}`}
             >
               <Plus className="w-6 h-6" strokeWidth={2.75} />
             </Link>
