@@ -8,7 +8,9 @@ type Combo = ComboItem[];
 const c = (id: string, servings = 1, fixed = false): ComboItem => ({ id, servings, fixed });
 const CAY = c('cay-sekersiz', 1, true);
 
-export const MEAL_COMBOS: Record<MealType, Combo[]> = {
+/** Plan yalnızca ana öğünler ve ara öğün için üretilir (tatlı plana girmez). */
+export type PlanMeal = Exclude<MealType, 'dessert'>;
+export const MEAL_COMBOS: Record<PlanMeal, Combo[]> = {
   breakfast: [
     [c('menemen'), c('ekmek-tam-bugday', 2), c('beyaz-peynir'), CAY],
     [c('yumurta-haslanmis', 2), c('beyaz-peynir'), c('zeytin-siyah'), c('ekmek-tam-bugday', 2), c('domates', 1, true), c('salatalik', 1, true), CAY],
@@ -47,11 +49,11 @@ export const MEAL_COMBOS: Record<MealType, Combo[]> = {
   ],
 };
 
-export const MEAL_SHARE: Record<MealType, number> = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 };
-export const MEAL_ORDER: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+export const MEAL_SHARE: Record<PlanMeal, number> = { breakfast: 0.25, lunch: 0.35, dinner: 0.3, snack: 0.1 };
+export const MEAL_ORDER: PlanMeal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 export interface PlanItem { food: FoodItem; servings: number; fixed?: boolean }
-export interface PlanDay { meals: Record<MealType, PlanItem[]>; kcal: number; protein: number }
+export interface PlanDay { meals: Record<PlanMeal, PlanItem[]>; kcal: number; protein: number }
 
 const byId = new Map(TURKISH_FOODS.map(f => [f.id, f]));
 /** Birime göre yuvarla: adet/dilim tam sayı, diğerleri yarım. */
@@ -68,7 +70,7 @@ function buildMeal(combo: Combo, targetKcal: number): PlanItem[] {
 /** 7 günlük plan. variant değiştikçe öğün eşleşmeleri karışır. */
 export function generateWeekPlan(goalKcal: number, variant = 0): PlanDay[] {
   return Array.from({ length: 7 }, (_, day) => {
-    const meals = {} as Record<MealType, PlanItem[]>;
+    const meals = {} as Record<PlanMeal, PlanItem[]>;
     MEAL_ORDER.forEach((meal, mi) => {
       const combos = MEAL_COMBOS[meal];
       const idx = (day + variant * (mi + 2) + mi * 3) % combos.length;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Salad, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
+import { Salad, CakeSlice, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MealEntry, MealType } from '../types';
 import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, withSugar, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
@@ -18,6 +18,7 @@ const MEALS: { type: MealType; label: string; icon: React.ElementType; tint: str
   { type: 'lunch', label: 'Öğle', icon: Soup, tint: 'text-orange-500 bg-orange-50 dark:bg-orange-500/10' },
   { type: 'dinner', label: 'Akşam', icon: Moon, tint: 'text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10' },
   { type: 'snack', label: 'Ara Öğün', icon: Apple, tint: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' },
+  { type: 'dessert', label: 'Tatlı', icon: CakeSlice, tint: 'text-pink-500 bg-pink-50 dark:bg-pink-500/10' },
 ];
 
 export default function Nutrition() {
@@ -858,10 +859,10 @@ function EntryEditor({ entry, onClose, onSave, onDelete }: {
 
         <div>
           <p className="text-xs font-bold text-slate-500 mb-2">Öğün</p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-5 gap-1.5">
             {MEALS.map(m => (
               <button key={m.type} onClick={() => setMeal(m.type)}
-                className={`py-2 rounded-xl text-xs font-bold border transition-colors ${meal === m.type ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                className={`py-2 rounded-xl text-[11px] font-bold border transition-colors whitespace-nowrap ${meal === m.type ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
                 {m.label}
               </button>
             ))}

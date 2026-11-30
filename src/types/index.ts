@@ -92,7 +92,7 @@ export interface Note {
 }
 
 
-export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'dessert';
 
 export interface MealEntry {
   id: string;
