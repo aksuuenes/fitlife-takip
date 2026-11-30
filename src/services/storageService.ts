@@ -1,5 +1,6 @@
 import { HealthRecord, UserProfile, Note, MealEntry } from '../types';
 import type { NutritionSettings } from '../lib/nutrition';
+import type { GymSession, GymSettings } from '../lib/gym';
 
 // Mock/LocalStorage Fallback Service
 const STORAGE_KEY_RECORDS = 'fitlife_records';
@@ -202,5 +203,27 @@ export const storageService = {
     try { all = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { all = {}; }
     all[date] = logs;
     localStorage.setItem(key, JSON.stringify(all));
+  },
+
+  // ---- Salon antrenmanları ----
+  getGymSessions: (profileId: string = 'local'): GymSession[] => {
+    try {
+      const list: GymSession[] = JSON.parse(localStorage.getItem(`fitlife_gym_sessions_${profileId}`) || '[]');
+      return list.sort((a, b) => b.date.localeCompare(a.date) || b.startedAt.localeCompare(a.startedAt));
+    } catch { return []; }
+  },
+  saveGymSession: (session: GymSession, profileId: string = 'local') => {
+    const list = storageService.getGymSessions(profileId).filter(s => s.id !== session.id);
+    localStorage.setItem(`fitlife_gym_sessions_${profileId}`, JSON.stringify([session, ...list]));
+  },
+  deleteGymSession: (id: string, profileId: string = 'local') => {
+    const list = storageService.getGymSessions(profileId).filter(s => s.id !== id);
+    localStorage.setItem(`fitlife_gym_sessions_${profileId}`, JSON.stringify(list));
+  },
+  getGymSettings: (profileId: string = 'local'): GymSettings | null => {
+    try { return JSON.parse(localStorage.getItem(`fitlife_gym_settings_${profileId}`) || 'null'); } catch { return null; }
+  },
+  saveGymSettings: (settings: GymSettings, profileId: string = 'local') => {
+    localStorage.setItem(`fitlife_gym_settings_${profileId}`, JSON.stringify(settings));
   }
 };

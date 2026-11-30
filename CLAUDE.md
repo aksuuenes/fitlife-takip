@@ -62,6 +62,16 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
 - Günlük tarih anahtarı için `toDateKey(new Date())` kullan (yerel saat); `toISOString()` UTC olduğu için gece 00–03 arası önceki günü verir.
 - `src/components/WeightChart.tsx` — recharts ana pakete girmesin diye ayrı, lazy yüklenir
 
+- **Antrenman (Spora Başla, `/workout`):** `WorkoutSelection` = Salon / Ev / İlerleme sekmeleri (`src/components/gym/`).
+  Salon: hazır programlar (`src/lib/gymPrograms.ts`), hareketler (`src/lib/gymExercises.ts`), set/tekrar/kg kaydı `/gym-session`
+  (`GymSessionPage`, Layout dışında tam ekran). Yarım antrenman telefonda taslak (`gymDraft`, `fitlife_gym_active_{pid}`).
+  Kayıt: `users/{uid}/profiles/{pid}/gymSessions/{id}`, ayar `gym/settings` (program, sıradaki gün, özel hareketler);
+  misafirde `fitlife_gym_sessions_{pid}` / `fitlife_gym_settings_{pid}`. Bitince `workouts/{date}` de işaretlenir (takvim/seri).
+  Hesaplar `src/lib/gym.ts` (Epley 1TM, önceki performans, öneri, rekorlar). Ev: eski süreli akış (`/workout-active`).
+  Hareket animasyonları `src/components/gym/anim/`: `rig.ts` (iskelet, IK, çizim; yan görünüş, figür sağa bakar),
+  `specs.ts` (`ANIMS[id].frame(t)`, kaslar, aşama/nefes, yapılış), `ExerciseAnim` (SVG, görünüm kutusu karelerden hesaplanır),
+  `ExerciseInfoSheet` (animasyon + yapılış). Yeni hareket eklerken /tmp'de kare kare çizip kontrol et.
+
 ## Dikkat
 - **Profil yükleme (AuthContext):** Firestore okuması başarısız/zaman aşımı olursa profil ASLA yeniden oluşturulmaz ya da
   üzerine yazılmaz; sadece tekrar denenir. Yeni profil yalnızca sunucu kesin "yok" derse (`!metadata.fromCache`) ve `merge: true` ile yazılır.
