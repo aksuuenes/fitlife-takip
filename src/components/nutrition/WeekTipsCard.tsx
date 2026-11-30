@@ -26,12 +26,12 @@ export default function WeekTipsCard({ weightChange }: { weightChange: number | 
 
   if (s) {
     if (s.loggedDays === 0) {
-      items.push({ icon: Utensils, color: 'border-emerald-400', title: 'Beslenme', text: 'Bu hafta öğün kaydı yok. Kaydettikçe burada ortalaman ve hedefe uyumun görünür.' });
+      items.push({ icon: Utensils, color: 'border-emerald-500', title: 'Beslenme', text: 'Bu hafta öğün kaydı yok. Kaydettikçe burada ortalaman ve hedefe uyumun görünür.' });
     } else {
       const diff = s.avgKcal - goals.kcal;
       const proteinLow = s.avgProtein < goals.protein * 0.8;
       items.push({
-        icon: Utensils, color: 'border-emerald-400', title: 'Beslenme',
+        icon: Utensils, color: 'border-emerald-500', title: 'Beslenme',
         text: `Son 7 günde ortalama ${s.avgKcal.toLocaleString('tr-TR')} kcal (hedef ${goals.kcal.toLocaleString('tr-TR')}), ${s.onTargetDays} gün hedefteydin.`
           + (diff > goals.kcal * 0.1 ? ` Ortalaman hedefin ${diff} kcal üstünde.` : '')
           + (s.avgKcal < goals.kcal * 0.6 ? ' Ortalaman çok düşük; bazı öğünler eksik girilmiş olabilir.' : '')
@@ -47,21 +47,21 @@ export default function WeekTipsCard({ weightChange }: { weightChange: number | 
   }
 
   return (
-    <section className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-950 rounded-2xl text-white p-6 shadow-xl shadow-indigo-950/20 dark:shadow-none flex flex-col justify-between">
+    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
       <div>
-        <h2 className="text-lg font-display font-black tracking-tight mb-5">Bu hafta</h2>
+        <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-5">Bu hafta</h2>
         <div className="space-y-4">
           {items.map(it => (
-            <div key={it.title} className={`border-l-2 ${it.color} pl-4 py-0.5`}>
-              <div className="text-sm font-bold text-slate-100 mb-1 flex items-center gap-1.5"><it.icon className="w-3.5 h-3.5 opacity-80" /> {it.title}</div>
-              <p className="text-xs text-slate-300 leading-relaxed font-medium">{it.text}</p>
+            <div key={it.title} className={`border-l-2 ${it.color} pl-3.5 py-0.5 rounded-none`}>
+              <div className="text-sm font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-1.5"><it.icon className="w-3.5 h-3.5 text-slate-400" /> {it.title}</div>
+              <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{it.text}</p>
             </div>
           ))}
-          {!s && <div className="h-16 rounded-xl bg-white/5 animate-pulse" />}
+          {!s && <div className="h-16 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />}
         </div>
       </div>
       <Link to="/analysis?tab=beslenme"
-        className="mt-6 w-full py-3.5 bg-white text-slate-950 rounded-xl font-bold text-xs uppercase tracking-widest text-center active:scale-98 transition-all">
+        className="mt-6 w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-sm text-center active:scale-98 transition-all">
         Beslenme raporunu aç
       </Link>
     </section>

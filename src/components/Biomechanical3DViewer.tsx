@@ -754,7 +754,7 @@ export default function Biomechanical3DViewer({ exerciseName, isRest = false }: 
     .map((item) => item.element);
 
   return (
-    <div className="w-full h-full flex flex-col items-stretch justify-between bg-slate-950 rounded-[32px] border border-slate-900 shadow-2xl overflow-hidden relative group">
+    <div className="w-full h-full flex flex-col items-stretch justify-between bg-slate-950 rounded-3xl border border-slate-900 shadow-2xl overflow-hidden relative group">
       
       {/* Subtle background spotlight */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(56,189,248,0.03)_0%,transparent_70%)] pointer-events-none" />

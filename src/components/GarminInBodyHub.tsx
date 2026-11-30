@@ -583,7 +583,7 @@ export default function GarminInBodyHub({ records, gender }: GarminInBodyHubProp
                   </div>
                   <div className="h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden p-0.5">
                     <div 
-                      className="h-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-indigo-700 rounded-full" 
+                      className="h-full bg-indigo-500 rounded-full" 
                       style={{ width: `${Math.min(100, (intensityMinutes / 150) * 100)}%` }}
                     />
                   </div>

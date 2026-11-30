@@ -438,7 +438,7 @@ function WeightGoalCard({ body, records, settings, goals, onEditGoal }: {
           <div className="text-right"><p className="text-[10px] font-bold text-slate-400">Hedef</p><p className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums">{target} kg</p></div>
         </div>
         <div className="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <div className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all" style={{ width: `${p.progress}%` }} />
+          <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${p.progress}%` }} />
         </div>
         <p className="mt-1 text-right text-[10px] font-black text-slate-400">%{p.progress} tamamlandı</p>
       </div>

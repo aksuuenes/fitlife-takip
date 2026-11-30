@@ -155,7 +155,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#f8fafc] dark:bg-[#030712] transition-colors duration-300 overflow-x-hidden">
       
       {/* LEFT SIDE: Decorative Brand Panel */}
-      <div className="relative flex-1 hidden lg:flex flex-col justify-between p-16 bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white overflow-hidden">
+      <div className="relative flex-1 hidden lg:flex flex-col justify-between p-16 bg-slate-900 text-white overflow-hidden">
         {/* Abstract background blobs for a super modern tech feel */}
         <div className="absolute top-[-20%] left-[-20%] w-[80%] h-[80%] rounded-full bg-emerald-500/10 blur-[120px] pointer-events-none" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-indigo-500/15 blur-[120px] pointer-events-none" />
@@ -165,11 +165,11 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
 
         {/* Brand Header */}
         <div className="flex items-center gap-3.5 z-10">
-          <div className="w-12 h-12 bg-gradient-to-tr from-emerald-400 via-indigo-600 to-blue-600 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-lg shadow-indigo-900/40 border border-white/10">
+          <div className="w-12 h-12 bg-emerald-400 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-lg shadow-indigo-900/40 border border-white/10">
             F
           </div>
           <div>
-            <span className="font-display font-black text-2xl tracking-tight bg-gradient-to-r from-white via-indigo-100 to-emerald-300 bg-clip-text text-transparent">FitLife</span>
+            <span className="font-display font-black text-2xl tracking-tight text-slate-900 dark:text-white">FitLife</span>
             <span className="text-[10px] font-mono tracking-widest text-emerald-400 font-black block -mt-1 uppercase">Sağlık Takibi</span>
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           </div>
           
           <h1 className="text-4xl md:text-5xl font-display font-black tracking-tight leading-[1.05] text-white">
-            Sağlığınıza <strong className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-indigo-300 font-black">Bilimsel</strong> Bir Yaklaşım.
+            Sağlığınıza <strong className="text-transparent bg-clip-text bg-emerald-400 font-black">Bilimsel</strong> Bir Yaklaşım.
           </h1>
           
           <p className="text-slate-400 text-sm mt-5 leading-relaxed font-medium">
@@ -217,7 +217,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           
           {/* Mobile Header (Hidden on Large Screen) */}
           <div className="text-center lg:hidden flex flex-col items-center mb-4">
-            <div className="w-14 h-14 bg-gradient-to-tr from-emerald-500 via-indigo-600 to-blue-600 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-md mb-3">
+            <div className="w-14 h-14 bg-emerald-500 rounded-2xl flex items-center justify-center text-white font-display font-black italic shadow-md mb-3">
               F
             </div>
             <h2 className="text-2xl font-display font-black text-slate-900 dark:text-white tracking-tight">FitLife</h2>
@@ -240,7 +240,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.25 }}
-              className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 md:p-10 rounded-[32px] shadow-xl shadow-slate-150/10 dark:shadow-none"
+              className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 md:p-10 rounded-3xl shadow-xl shadow-slate-150/10 dark:shadow-none"
             >
               <form onSubmit={handleAuth} className="space-y-4">
                 {isSignUp && (

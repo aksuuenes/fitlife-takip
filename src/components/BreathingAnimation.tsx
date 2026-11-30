@@ -12,7 +12,7 @@ export default function BreathingAnimation() {
   }, []);
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-white overflow-hidden relative rounded-[28px]">
+    <div className="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-white overflow-hidden relative rounded-2xl">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.15)_0%,rgba(2,6,23,1)_100%)] pointer-events-none" />
       
       <div className="relative flex items-center justify-center w-64 h-64">
@@ -27,7 +27,7 @@ export default function BreathingAnimation() {
             duration: 4,
             ease: "easeInOut"
           }}
-          className="absolute w-40 h-40 rounded-full blur-2xl"
+          className="absolute w-40 h-40 rounded-full hidden blur-2xl"
         />
         
         {/* Dashed outer ring */}

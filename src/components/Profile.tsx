@@ -117,7 +117,7 @@ export default function Profile() {
         <motion.div 
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white p-8 md:p-10 rounded-[32px] shadow-sm shadow-slate-100/50 border border-slate-100"
+          className="bg-white p-8 md:p-10 rounded-3xl shadow-sm shadow-slate-100/50 border border-slate-100"
         >
           <div className="text-center mb-8">
             <div className="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-indigo-100/30">
