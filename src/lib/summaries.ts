@@ -130,3 +130,40 @@ export function dayStatus(d: DaySummary, goals: Goals): DayStatus {
   if (d.key === toDateKey(new Date())) return 'today';
   return d.kcal > goals.kcal ? 'over' : 'under';
 }
+
+/** Aralıktaki kilo kayıtlarından doğrusal eğim (kg/gün). En az 2 kayıt ve 10 gün aralık gerekir. */
+export function weightSlope(records: { date: string; weight: number }[], from: Date, to: Date) {
+  const a = toDateKey(from), b = toDateKey(to);
+  const pts = records
+    .filter(r => r.weight > 0 && r.date.slice(0, 10) >= a && r.date.slice(0, 10) <= b)
+    .map(r => ({ t: new Date(r.date.slice(0, 10) + 'T12:00:00').getTime() / 86400000, w: r.weight }))
+    .filter(p => Number.isFinite(p.t));
+  if (pts.length < 2) return null;
+  const span = Math.max(...pts.map(p => p.t)) - Math.min(...pts.map(p => p.t));
+  if (span < 10) return null;
+  const mt = pts.reduce((s, p) => s + p.t, 0) / pts.length;
+  const mw = pts.reduce((s, p) => s + p.w, 0) / pts.length;
+  const num = pts.reduce((s, p) => s + (p.t - mt) * (p.w - mw), 0);
+  const den = pts.reduce((s, p) => s + (p.t - mt) ** 2, 0);
+  return den ? { perDay: num / den, points: pts.length, span: Math.round(span) } : null;
+}
+
+/** Girilen kalori + kilo değişiminden gerçek günlük harcama tahmini (kcal). */
+export function adaptiveTdee(avgIntake: number, loggedDays: number, slope: { perDay: number } | null) {
+  if (!slope || loggedDays < 10 || avgIntake <= 0) return null;
+  const est = Math.round((avgIntake - slope.perDay * 7700) / 10) * 10;
+  return est > 800 && est < 6000 ? est : null;
+}
+
+/** Koşula uyan ve kayıt girilmiş günlerin ortalama kalorisi. */
+export function avgKcalWhere(days: DaySummary[], pred: (d: DaySummary) => boolean) {
+  const list = days.filter(d => d.kcal > 0 && d.key !== toDateKey(new Date()) && pred(d));
+  return list.length ? { avg: Math.round(list.reduce((s, d) => s + d.kcal, 0) / list.length), n: list.length } : null;
+}
+
+/** Bugünle biten son n gün. */
+export function lastPeriodDays(n: number): Date[] {
+  const t = new Date();
+  const today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  return Array.from({ length: n }, (_, i) => addDays(today, i - n + 1));
+}

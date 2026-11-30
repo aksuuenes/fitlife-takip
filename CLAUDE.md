@@ -39,8 +39,13 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
 ## Önemli dosyalar
 - `src/components/Layout.tsx` — masaüstü yan menü + mobil üst çubuk ve 5 sekmeli alt menü ("Daha Fazla" sayfası)
 - `src/components/Nutrition.tsx` — Beslenme (Günlük / Hafta / Plan sekmeleri, besin ekleme sayfası)
-- `src/components/nutrition/` — `GoalSheet` (hedef kilo/kalori), `NutritionWeekly` (7 gün grafiği, seri, kilo tahmini),
-  `NutritionPlan` (7 günlük menü + alışveriş listesi), `NutritionTodayCard` (ana sayfa kartı)
+- `src/components/nutrition/` — `GoalSheet` (hedef kilo/kalori), `NutritionSummary` (Özet sekmesi: Gün / son 7 gün / Ay,
+  takvim, ortalamalar, kilo hedefi kartı), `WaterCard` (Günlük ekranda su), `BarcodeTab` (barkod okuma), `NutritionReport`
+  (Analiz → Beslenme raporu), `NutritionPlan` (7 günlük menü + alışveriş listesi), `NutritionTodayCard` (ana sayfa kartı)
+- `src/lib/summaries.ts` — dönem özetleri (`periodStats`), su hedefi (`waterGoalFor`, 35 ml/kg), kilo eğimi ve gerçek harcama
+  tahmini (`weightSlope`, `adaptiveTdee`). Veri: `useNutritionRange(dates)` (gün başına öğün + su okuması).
+- `src/lib/barcode.ts` — Open Food Facts (ücretsiz, anahtarsız) barkod araması; tarama `@zxing/browser` ile, sekme açılınca
+  lazy yüklenir. Ürünler `NutritionSettings.products` (barkod → 100 g değerleri) = "Ürünlerim".
 - `src/lib/turkishFoods.ts` — ~90 Türk yemeği; değerler **1 birim** içindir. `unit`: adet/dilim/bardak/… tam sayı adımlı,
   kase/tabak/porsiyon/avuç yarım adımlı (`unitStep`, `servingsText`)
 - `src/lib/nutrition.ts` — hedef kalori (Mifflin-St Jeor ×1,375), kilo tahmini, seri; `src/lib/mealPlans.ts` — menü kombinasyonları
