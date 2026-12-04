@@ -16,6 +16,7 @@ export default function Profile() {
   const [resetMessage, setResetMessage] = useState('');
   const [showAddProfile, setShowAddProfile] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (currentProfile) {
@@ -254,8 +255,6 @@ export default function Profile() {
     );
   }
 
-  const [deletingId, setDeletingId] = useState<string | null>(null);
-
   return (
     <div className="max-w-4xl mx-auto py-4">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -435,7 +434,7 @@ export default function Profile() {
       {/* Add Profile Modal */}
       <AnimatePresence>
         {showAddProfile && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 md:backdrop-blur-">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40">
             <motion.div 
                initial={{ scale: 0.98, opacity: 0 }}
                animate={{ scale: 1, opacity: 1 }}

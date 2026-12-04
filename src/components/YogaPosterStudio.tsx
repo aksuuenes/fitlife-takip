@@ -616,7 +616,7 @@ export default function YogaPosterStudio() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsAddPanelOpen(false)}
-              className="fixed inset-0 z-[100] bg-slate-950/60 md:backdrop-blur-"
+              className="fixed inset-0 z-[100] bg-slate-950/60"
             />
             
             {/* Sliding Drawer */}
