@@ -221,7 +221,7 @@ export default function Dashboard() {
       </section>
 
       {/* Daily Trackers Row (Perfectly Aligned side-by-side) */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+      <section className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 items-stretch">
         <WorkoutTracker />
         <WaterTracker />
         <SupplementTracker />

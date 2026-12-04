@@ -64,7 +64,7 @@ export default function WorkoutTracker() {
   );
 
   return (
-    <div className={`@container relative overflow-hidden p-5 md:p-6 rounded-3xl border transition-all duration-500 ${
+    <div className={`@container relative flex flex-col overflow-hidden p-5 md:p-6 rounded-3xl border transition-all duration-500 ${
       isCompleted 
         ? 'bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-100 dark:border-emerald-900/30 shadow-sm' 
         : 'bg-indigo-600 border-indigo-500 shadow-lg shadow-indigo-100/50 dark:shadow-none'
@@ -74,7 +74,7 @@ export default function WorkoutTracker() {
         isCompleted ? 'bg-emerald-500' : 'bg-white'
       }`} />
 
-      <div className="relative z-10 flex flex-col @md:flex-row @md:items-center justify-between gap-4 @md:gap-6">
+      <div className="relative z-10 flex-1 flex flex-col @md:flex-row @md:items-center justify-between gap-4 @md:gap-6">
         <div className="flex items-center gap-4 min-w-0">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-500 shrink-0 ${
              isCompleted ? 'bg-emerald-500 text-white shadow-md shadow-emerald-100/50 dark:shadow-none' : 'bg-white text-indigo-600 shadow-sm'
