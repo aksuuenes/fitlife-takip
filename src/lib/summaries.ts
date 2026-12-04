@@ -114,10 +114,18 @@ export function periodStats(days: DaySummary[], goals: Goals, waterGoal: number)
   };
 }
 
+/** Kayıt tarihinin yerel gün anahtarı. Kayıtlar UTC ISO metni olarak tutulur; ilk 10 karakter
+ *  gece 00–03 arası önceki günü verir. Sadece tarih içeren (YYYY-MM-DD) değerler olduğu gibi kalır. */
+export function recordDayKey(date: string): string {
+  if (date.length <= 10) return date;
+  const d = new Date(date);
+  return Number.isNaN(d.getTime()) ? date.slice(0, 10) : toDateKey(d);
+}
+
 /** Aralıktaki ilk ve son kilo kaydı arasındaki değişim. */
 export function weightChange(records: { date: string; weight: number }[], from: Date, to: Date) {
   const a = toDateKey(from), b = toDateKey(to);
-  const inRange = records.filter(r => r.weight > 0 && r.date.slice(0, 10) >= a && r.date.slice(0, 10) <= b)
+  const inRange = records.filter(r => r.weight > 0 && recordDayKey(r.date) >= a && recordDayKey(r.date) <= b)
     .sort((x, y) => (x.date < y.date ? -1 : 1));
   if (inRange.length < 2) return null;
   return { from: inRange[0].weight, to: inRange[inRange.length - 1].weight, diff: Math.round((inRange[inRange.length - 1].weight - inRange[0].weight) * 10) / 10 };
@@ -135,8 +143,8 @@ export function dayStatus(d: DaySummary, goals: Goals): DayStatus {
 export function weightSlope(records: { date: string; weight: number }[], from: Date, to: Date) {
   const a = toDateKey(from), b = toDateKey(to);
   const pts = records
-    .filter(r => r.weight > 0 && r.date.slice(0, 10) >= a && r.date.slice(0, 10) <= b)
-    .map(r => ({ t: new Date(r.date.slice(0, 10) + 'T12:00:00').getTime() / 86400000, w: r.weight }))
+    .filter(r => r.weight > 0 && recordDayKey(r.date) >= a && recordDayKey(r.date) <= b)
+    .map(r => ({ t: new Date(recordDayKey(r.date) + 'T12:00:00').getTime() / 86400000, w: r.weight }))
     .filter(p => Number.isFinite(p.t));
   if (pts.length < 2) return null;
   const span = Math.max(...pts.map(p => p.t)) - Math.min(...pts.map(p => p.t));

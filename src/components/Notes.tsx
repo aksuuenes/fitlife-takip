@@ -816,7 +816,7 @@ export default function Notes() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/80 md:backdrop-blur- flex items-center justify-center p-4 md:p-6"
+            className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/80 flex items-center justify-center p-4 md:p-6"
           >
             <motion.div
               initial={{ scale: 0.95, y: 25 }}
@@ -902,7 +902,7 @@ export default function Notes() {
 
               {/* Save custom template sub-dialog modal */}
               {showSaveTemplateModal && (
-                <div className="absolute inset-0 bg-slate-900/60 md:backdrop-blur- z-30 flex items-center justify-center p-4">
+                <div className="absolute inset-0 bg-slate-900/60 z-30 flex items-center justify-center p-4">
                   <motion.div 
                     initial={{ scale: 0.95 }}
                     animate={{ scale: 1 }}
@@ -1269,7 +1269,7 @@ export default function Notes() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/80 md:backdrop-blur- flex items-center justify-center p-4 md:p-6"
+            className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/80 flex items-center justify-center p-4 md:p-6"
           >
             <motion.div
               initial={{ scale: 0.95, y: 25 }}

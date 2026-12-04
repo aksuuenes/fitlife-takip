@@ -5,6 +5,7 @@ import { firebaseService } from '../services/firebaseService';
 import { storageService } from '../services/storageService';
 import { Note } from '../types';
 import { INTENSITIES } from '../lib/noteConstants';
+import { toDateKey } from '../lib/nutrition';
 import { Activity, Apple, Heart, StickyNote } from 'lucide-react';
 
 const DEFAULT_SHEETS: Record<string, { columns: string[], rows: string[][] }> = {
@@ -60,7 +61,7 @@ export function useNotes() {
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<'workout' | 'nutrition' | 'health' | 'general' | 'medication'>('general');
   const [content, setContent] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().substring(0, 10));
+  const [date, setDate] = useState(() => toDateKey(new Date()));
   const [mood, setMood] = useState('😊');
   const [intensity, setIntensity] = useState('Moderate');
   const [tags, setTags] = useState<string[]>([]);
@@ -373,7 +374,7 @@ export function useNotes() {
     setTitle('');
     setContent('');
     setCategory('general');
-    setDate(new Date().toISOString().substring(0, 10));
+    setDate(toDateKey(new Date()));
     setEditingNoteId(null);
     setIsOpenForm(false);
     setMood('😊');
