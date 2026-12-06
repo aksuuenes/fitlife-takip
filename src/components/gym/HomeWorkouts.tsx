@@ -1,11 +1,16 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Play, BookOpen, ClipboardList, Flower2 } from 'lucide-react';
 import { EXERCISE_DATABASE } from '../../constants';
 import { Exercise } from '../../types';
-import YogaPosterStudio from '../YogaPosterStudio';
-import CustomWorkoutPlanner from '../CustomWorkoutPlanner';
-import ExerciseLibrary from '../ExerciseLibrary';
+import { Loader2 } from 'lucide-react';
+
+// Alt sayfalar yalnızca açıldığında yüklenir
+const YogaPosterStudio = lazy(() => import('../YogaPosterStudio'));
+const CustomWorkoutPlanner = lazy(() => import('../CustomWorkoutPlanner'));
+const ExerciseLibrary = lazy(() => import('../ExerciseLibrary'));
+
+const SubLoader = () => <div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-emerald-500" /></div>;
 
 type Focus = 'full' | 'upper' | 'lower' | 'core';
 const FOCUS: [Focus, string][] = [['full', 'Tüm vücut'], ['upper', 'Üst vücut'], ['lower', 'Alt vücut'], ['core', 'Karın']];
@@ -46,9 +51,11 @@ export default function HomeWorkouts() {
     return (
       <div className="space-y-4">
         <button onClick={() => setSub('main')} className="flex items-center gap-1 text-sm font-bold text-slate-500"><ChevronLeft className="w-4 h-4" /> Ev antrenmanı</button>
-        {sub === 'planner' && <CustomWorkoutPlanner />}
-        {sub === 'library' && <ExerciseLibrary />}
-        {sub === 'yoga' && <YogaPosterStudio />}
+        <Suspense fallback={<SubLoader />}>
+          {sub === 'planner' && <CustomWorkoutPlanner />}
+          {sub === 'library' && <ExerciseLibrary />}
+          {sub === 'yoga' && <YogaPosterStudio />}
+        </Suspense>
       </div>
     );
   }

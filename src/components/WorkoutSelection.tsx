@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
-import { Dumbbell, Home, TrendingUp } from 'lucide-react';
+import React, { Suspense, lazy, useState } from 'react';
+import { Dumbbell, Home, Loader2, TrendingUp } from 'lucide-react';
 import GymHome from './gym/GymHome';
-import HomeWorkouts from './gym/HomeWorkouts';
-import GymProgress from './gym/GymProgress';
+// Ev ve İlerleme sekmeleri yalnızca açıldığında yüklenir
+const HomeWorkouts = lazy(() => import('./gym/HomeWorkouts'));
+const GymProgress = lazy(() => import('./gym/GymProgress'));
 
 type Tab = 'gym' | 'home' | 'progress';
 const TAB_KEY = 'fitlife_workout_tab';
@@ -41,8 +42,10 @@ export default function WorkoutSelection() {
       </div>
 
       {tab === 'gym' && <GymHome />}
-      {tab === 'home' && <HomeWorkouts />}
-      {tab === 'progress' && <GymProgress />}
+      <Suspense fallback={<div className="flex justify-center py-16"><Loader2 className="w-6 h-6 animate-spin text-emerald-500" /></div>}>
+        {tab === 'home' && <HomeWorkouts />}
+        {tab === 'progress' && <GymProgress />}
+      </Suspense>
     </div>
   );
 }
