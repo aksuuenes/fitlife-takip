@@ -31,6 +31,11 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   Eksikse `enabled:false`, kart "sunucu kurulmadı" der. Bildirim gösterme kodu `public/push-sw.js` (Workbox `importScripts`).
 - iPhone'da yalnızca ana ekrana eklenmiş uygulamada çalışır (iOS 16.4+).
 
+## Verilerim (dışa aktarma)
+- Ayarlar → `settings/ExportCard` → `src/lib/exportData.ts`: hesapta Firestore'dan (`collectRemote`), misafirde localStorage'dan (`collectLocal`) okur;
+  tek ZIP (`fflate`, tembel yüklenir): Excel CSV'leri (`;` ayraç, virgüllü ondalık, BOM) + `yedek.json`. iPhone'da paylaşım sayfası açılır.
+  Yeni veri türü eklenirse buraya da ekle.
+
 ## Veri yolları (Firestore)
 `users/{uid}/profiles/{profileId}/` altında: `records`, `water/{date}`, `workouts`, `routines`, `notes`,
 `supplements/{date}`, `medicationConfig`, `medicationLogs/{date}`, `supplementSettings/**`.
