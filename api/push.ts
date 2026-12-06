@@ -12,10 +12,9 @@
 //
 // Veri: users/{uid}/push/config  (istemci yazar; bkz. src/lib/reminders.ts)
 
-import webpush from 'web-push';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
-import { getFirestore, FieldValue, type Firestore } from 'firebase-admin/firestore';
+// Ağır kütüphaneler yalnızca gerektiğinde yüklenir: GET durum sorgusu onlarsız çalışır,
+// yükleme hatası olursa da 500 yanıtında mesajı görünür.
+import type { Firestore } from 'firebase-admin/firestore';
 
 type Req = { method?: string; headers: Record<string, string | string[] | undefined>; body?: any; query?: Record<string, any>; url?: string };
 type Res = { status: (c: number) => Res; json: (b: unknown) => void; setHeader: (k: string, v: string) => void };
@@ -37,16 +36,27 @@ const WINDOW_MIN = 90; // gecikmeli çalışan zamanlayıcı yine de göndersin
 const configured = () =>
   !!(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY && process.env.FIREBASE_SERVICE_ACCOUNT);
 
-let db: Firestore | null = null;
-function admin() {
+type Lib = {
+  db: Firestore;
+  webpush: typeof import('web-push');
+  FieldValue: typeof import('firebase-admin/firestore').FieldValue;
+  verifyIdToken: (t: string) => Promise<{ uid: string }>;
+};
+let lib: Lib | null = null;
+async function admin(): Promise<Lib> {
+  if (lib) return lib;
+  const [{ cert, getApps, initializeApp }, { getAuth }, fsMod, wpMod] = await Promise.all([
+    import('firebase-admin/app'), import('firebase-admin/auth'), import('firebase-admin/firestore'), import('web-push'),
+  ]);
   if (!getApps().length) {
     const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || '{}');
     if (sa.private_key) sa.private_key = String(sa.private_key).replace(/\\n/g, '\n');
     initializeApp({ credential: cert(sa) });
   }
-  if (!db) db = getFirestore();
+  const webpush = ((wpMod as any).default || wpMod) as typeof import('web-push');
   webpush.setVapidDetails('https://fitlife-takip.vercel.app', process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
-  return db;
+  lib = { db: fsMod.getFirestore(), webpush, FieldValue: fsMod.FieldValue, verifyIdToken: t => getAuth().verifyIdToken(t) };
+  return lib;
 }
 
 const bearer = (req: Req) => String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -78,7 +88,7 @@ const isDue = (nowMin: number, hhmm: string, windowMin = WINDOW_MIN) => {
 
 const list = (names: string[]) => (names.length <= 2 ? names.join(' ve ') : `${names.slice(0, 2).join(', ')} ve ${names.length - 2} tane daha`);
 
-async function sendAll(cfg: PushConfig, payload: object): Promise<{ sent: number; dead: string[] }> {
+async function sendAll(webpush: Lib["webpush"], cfg: PushConfig, payload: object): Promise<{ sent: number; dead: string[] }> {
   let sent = 0;
   const dead: string[] = [];
   for (const [id, sub] of Object.entries(cfg.subs || {})) {
@@ -144,7 +154,7 @@ export async function dueReminders(fs: Firestore, uid: string, cfg: PushConfig, 
 }
 
 async function runCron(res: Res) {
-  const fs = admin();
+  const { db: fs, webpush, FieldValue } = await admin();
   const snap = await fs.collectionGroup('push').get();
   let users = 0, pushes = 0;
   for (const d of snap.docs) {
@@ -158,7 +168,7 @@ async function runCron(res: Res) {
       const { notes, marks } = await dueReminders(fs, uid, cfg, day, min);
       const dead = new Set<string>();
       for (const n of notes) {
-        const r = await sendAll(cfg, n);
+        const r = await sendAll(webpush, cfg, n);
         pushes += r.sent;
         r.dead.forEach(x => dead.add(x));
       }
@@ -177,15 +187,15 @@ async function runCron(res: Res) {
 }
 
 async function runTest(req: Req, res: Res) {
-  const fs = admin();
+  const { db: fs, webpush, FieldValue, verifyIdToken } = await admin();
   const token = bearer(req);
   if (!token) { res.status(401).json({ error: 'Giriş gerekli' }); return; }
   let uid: string;
-  try { uid = (await getAuth().verifyIdToken(token)).uid; } catch { res.status(401).json({ error: 'Geçersiz giriş' }); return; }
+  try { uid = (await verifyIdToken(token)).uid; } catch { res.status(401).json({ error: 'Geçersiz giriş' }); return; }
   const ref = fs.doc(`users/${uid}/push/config`);
   const cfg = ((await ref.get()).data() || {}) as PushConfig;
   if (!cfg.subs || !Object.keys(cfg.subs).length) { res.status(400).json({ error: 'Bu hesapta bildirime izin veren cihaz yok' }); return; }
-  const r = await sendAll(cfg, { title: 'FitLife', body: 'Bildirimler çalışıyor. Hatırlatmalar seçtiğin saatlerde gelecek.', url: '/settings', tag: 'test' });
+  const r = await sendAll(webpush, cfg, { title: 'FitLife', body: 'Bildirimler çalışıyor. Hatırlatmalar seçtiğin saatlerde gelecek.', url: '/settings', tag: 'test' });
   if (r.dead.length) await ref.update(Object.fromEntries(r.dead.map(id => [`subs.${id}`, FieldValue.delete()])));
   res.status(200).json({ ok: true, sent: r.sent });
 }
