@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Salad, CakeSlice, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3 } from 'lucide-react';
+import { Salad, CakeSlice, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3, Mic } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MealEntry, MealType } from '../types';
 import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, withSugar, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
 import { analyzeFoodPhoto, resizeImage, PhotoFoodItem, isAIEnabled } from '../services/aiService';
-import { useMealStore, useNutritionGoals } from '../hooks/useNutrition';
+import { useMealStore, useNutritionGoals, useWaterStore } from '../hooks/useNutrition';
 import { PackagedProduct, QuickFood, addDays, mergeEntries, entryToQuick, learnPortions, pushRecent, quickKey, round1, sumEntries, toDateKey, toggleFavorite } from '../lib/nutrition';
 import GoalSheet from './nutrition/GoalSheet';
 import NutritionSummary from './nutrition/NutritionSummary';
@@ -12,6 +12,8 @@ import BarcodeTab from './nutrition/BarcodeTab';
 import WaterCard from './nutrition/WaterCard';
 import NutritionPlan from './nutrition/NutritionPlan';
 import BottomSheet from './ui/BottomSheet';
+import { FoodReviewList, ReviewItem, learnable, scaleItem } from './nutrition/FoodReview';
+import VoiceTab from './nutrition/VoiceTab';
 
 const MEALS: { type: MealType; label: string; icon: React.ElementType; tint: string }[] = [
   { type: 'breakfast', label: 'Kahvaltı', icon: Sun, tint: 'text-amber-500 bg-amber-50 dark:bg-amber-500/10' },
@@ -21,6 +23,15 @@ const MEALS: { type: MealType; label: string; icon: React.ElementType; tint: str
   { type: 'dessert', label: 'Tatlı', icon: CakeSlice, tint: 'text-pink-500 bg-pink-50 dark:bg-pink-500/10' },
 ];
 
+/** Sesle ekle kısayolu: saate göre varsayılan öğün (anlatırken öğün söylenirse o kullanılır). */
+const mealForNow = (): MealType => {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return 'breakfast';
+  if (h >= 11 && h < 15) return 'lunch';
+  if (h >= 18 && h < 22) return 'dinner';
+  return 'snack';
+};
+
 export default function Nutrition() {
   const [view, setView] = useState<'day' | 'summary' | 'plan'>('day');
   const [date, setDate] = useState(() => new Date());
@@ -29,6 +40,11 @@ export default function Nutrition() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [sheetMeal, setSheetMeal] = useState<MealType | null>(null);
+  const [sheetVoice, setSheetVoice] = useState(false);
+  const [waterRev, setWaterRev] = useState(0);
+  const water = useWaterStore();
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  useEffect(() => { isAIEnabled().then(setVoiceEnabled); }, []);
   const [editing, setEditing] = useState<MealEntry | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const store = useMealStore();
@@ -99,6 +115,16 @@ export default function Nutrition() {
     rememberRecents(list);
     const now = new Date().toISOString();
     persist([...entries, ...list.map((e, i) => ({ ...e, id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 7)}`, createdAt: now }))]);
+  };
+  // Sesle eklemede söylenen su miktarını günün suyuna ekle
+  const addWater = async (ml: number) => {
+    try {
+      const cur = await water.load(dateKey);
+      await water.save(dateKey, Math.min(10000, (cur || 0) + ml));
+      setWaterRev(v => v + 1);
+    } catch (e) {
+      console.error('Su eklenemedi:', e);
+    }
   };
   const removeEntry = (id: string) => persist(entries.filter(e => e.id !== id));
   const replaceEntry = (next: MealEntry) => persist(entries.map(e => e.id === next.id ? next : e));
@@ -216,7 +242,18 @@ export default function Nutrition() {
         </div>
       </div>
 
-      <WaterCard date={date} weight={body.weight} />
+      <React.Fragment key={`${dateKey}-${waterRev}`}><WaterCard date={date} weight={body.weight} /></React.Fragment>
+
+      {voiceEnabled && (
+        <button onClick={() => { setSheetVoice(true); setSheetMeal(mealForNow()); }}
+          className="w-full flex items-center gap-3 rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-500/5 p-4 text-left active:scale-[0.99] transition-transform">
+          <span className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0"><Mic className="w-5 h-5" /></span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-display font-black text-slate-900 dark:text-white">Sesle ekle</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">Ne yediğini söyle, kalorisi hesaplanıp eklensin</span>
+          </span>
+        </button>
+      )}
 
       {/* Öğünler */}
       <div className="space-y-3">
@@ -238,7 +275,7 @@ export default function Nutrition() {
                 </div>
                 <span className="text-sm font-black text-slate-700 dark:text-slate-200 tabular-nums">{Math.round(mealKcal)} <span className="text-[10px] text-slate-400">kcal</span></span>
                 <button
-                  onClick={() => setSheetMeal(meal.type)}
+                  onClick={() => { setSheetVoice(false); setSheetMeal(meal.type); }}
                   className="w-9 h-9 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white flex items-center justify-center transition-all shadow-sm"
                   aria-label={`${meal.label} için besin ekle`}
                 >
@@ -259,6 +296,7 @@ export default function Nutrition() {
                         <button type="button" onClick={() => setEditing(item)} className="flex-1 min-w-0 text-left" aria-label={`${item.name} düzenle`}>
                           <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
                             {item.source === 'photo' && <Camera className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-label="Fotoğraftan tahmin" />}
+                            {item.source === 'voice' && <Mic className="w-3.5 h-3.5 text-slate-400 shrink-0" aria-label="Sesle eklendi" />}
                             <span className="truncate">{item.name}</span>
                           </p>
                           <p className="text-[11px] text-slate-400 truncate">
@@ -315,9 +353,11 @@ export default function Nutrition() {
             recents={settings.recents}
             onToggleFavorite={(q) => update(s => ({ favorites: toggleFavorite(s.favorites, q) }))}
             yesterday={yesterday.filter(e => e.meal === sheetMeal)}
-            onClose={() => setSheetMeal(null)}
-            onAdd={(entry) => { addEntry(entry); setSheetMeal(null); }}
-            onAddMany={(list) => { addEntries(list); setSheetMeal(null); }}
+            onClose={() => { setSheetMeal(null); setSheetVoice(false); }}
+            onAdd={(entry) => { addEntry(entry); setSheetMeal(null); setSheetVoice(false); }}
+            onAddMany={(list) => { addEntries(list); setSheetMeal(null); setSheetVoice(false); }}
+            onAddWater={addWater}
+            startVoice={sheetVoice}
             products={settings.products || {}}
             onSaveProduct={(p) => update(s => ({ products: { ...(s.products || {}), [p.code]: p } }))}
             portionMemory={settings.portionMemory}
@@ -393,7 +433,9 @@ function QuickSection({ title, icon: Icon, items, isFav, onPick, onQuickAdd }: {
   );
 }
 
-function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, onClose, onAdd, onAddMany, portionMemory, onLearnPortions, products, onSaveProduct }: {
+function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, onClose, onAdd, onAddMany, onAddWater, startVoice, portionMemory, onLearnPortions, products, onSaveProduct }: {
+  onAddWater: (ml: number) => void;
+  startVoice?: boolean;
   products: Record<string, PackagedProduct>;
   onSaveProduct: (p: PackagedProduct) => void;
   portionMemory?: Record<string, number>;
@@ -407,7 +449,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
   onAdd: (e: NewEntry) => void;
   onAddMany: (e: NewEntry[]) => void;
 }) {
-  const [tab, setTab] = useState<'search' | 'barcode' | 'photo' | 'custom'>('search');
+  const [tab, setTab] = useState<'search' | 'voice' | 'barcode' | 'photo' | 'custom'>(startVoice ? 'voice' : 'search');
   const [photoEnabled, setPhotoEnabled] = useState(false);
   useEffect(() => { isAIEnabled().then(setPhotoEnabled); }, []);
   const [query, setQuery] = useState('');
@@ -453,10 +495,10 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
         </div>
 
         <div className="px-5 flex gap-1 mb-3 shrink-0">
-          {(photoEnabled ? (['search', 'barcode', 'photo', 'custom'] as const) : (['search', 'barcode', 'custom'] as const)).map(t => (
+          {(photoEnabled ? (['search', 'voice', 'photo', 'barcode', 'custom'] as const) : (['search', 'barcode', 'custom'] as const)).map(t => (
             <button key={t} onClick={() => { setTab(t); setSelected(null); }}
               className={`flex-1 py-2 rounded-xl text-[11px] font-black transition-colors whitespace-nowrap ${tab === t ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
-              {t === 'search' ? 'Listeden' : t === 'barcode' ? 'Barkod' : t === 'photo' ? 'Fotoğraf' : 'Elle gir'}
+              {t === 'search' ? 'Listeden' : t === 'voice' ? 'Sesle' : t === 'barcode' ? 'Barkod' : t === 'photo' ? 'Fotoğraf' : 'Elle gir'}
             </button>
           ))}
         </div>
@@ -565,6 +607,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
           <BarcodeTab products={products} onSaveProduct={onSaveProduct}
             onAdd={(b) => onAdd({ meal, foodId: `barcode:${b.code}`, name: b.name, portion: b.portion, servings: 1, kcal: b.kcal, protein: b.protein, carbs: b.carbs, fat: b.fat, ...(b.sugar != null ? { sugar: b.sugar } : {}) })} />
         )}
+        {tab === 'voice' && photoEnabled && <VoiceTab meal={meal} onAddMany={onAddMany} onAddWater={onAddWater} autoStart={startVoice} />}
         {tab === 'photo' && photoEnabled && <PhotoTab meal={meal} onAddMany={onAddMany} portionMemory={portionMemory} onLearn={onLearnPortions} />}
 
         {tab === 'custom' && (
@@ -598,22 +641,6 @@ function Field({ label, value, onChange, placeholder, text }: { label: string; v
       />
     </label>
   );
-}
-
-type ReviewItem = PhotoFoodItem & { key: string; checked: boolean; baseServings: number; aiServings: number; personalized: boolean; food?: FoodItem };
-
-/** Kişisel porsiyon hafızası yalnızca hacimle ölçülen porsiyonlar için (kase, tabak, porsiyon, avuç). */
-const learnable = (food: FoodItem) => unitStep(food.unit) < 1 && !/\badet\b/i.test(food.portion);
-
-function scaleItem(it: ReviewItem) {
-  if (it.food) {
-    return {
-      kcal: it.food.kcal * it.servings, protein: it.food.protein * it.servings,
-      carbs: it.food.carbs * it.servings, fat: it.food.fat * it.servings, sugar: it.food.sugar * it.servings as number | undefined,
-    };
-  }
-  const k = it.baseServings > 0 ? it.servings / it.baseServings : 1;
-  return { kcal: it.kcal * k, protein: it.protein * k, carbs: it.carbs * k, fat: it.fat * k, sugar: it.sugar != null ? it.sugar * k : undefined };
 }
 
 function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
@@ -756,42 +783,7 @@ function PhotoTab({ meal, onAddMany, portionMemory, onLearn }: {
                   <b>Miktarları kontrol et: yediğin kadar mı?</b> Sayıyı − / + ile değiştir, yanlış tanınan yemeğin işaretini kaldır.
                 </p>
               </div>
-              <ul className="space-y-2">
-                {items.map(it => {
-                  const v = scaleItem(it);
-                  const unsure = it.confidence === 'düşük';
-                  const portionText = it.food ? it.food.portion : it.portion;
-                  const amt = portionAmount(portionText);
-                  const amountFactor = it.food ? it.servings : it.baseServings > 0 ? it.servings / it.baseServings : 1;
-                  return (
-                    <li key={it.key} className={`rounded-2xl border p-3 transition-opacity ${!it.checked ? 'border-slate-100 dark:border-slate-800 opacity-50' : unsure ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50/50 dark:bg-amber-500/5' : 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/5'}`}>
-                     <div className="flex items-center gap-2.5">
-                      <button onClick={() => update(it.key, { checked: !it.checked })}
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${it.checked ? 'bg-emerald-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`} aria-label="Seç">
-                        {it.checked && <Check className="w-4 h-4" />}
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold leading-tight text-slate-800 dark:text-slate-100 line-clamp-2">{it.name}</p>
-                        <p className="text-[11px] text-slate-400 truncate">
-                          {unsure && <span className="font-black text-amber-600 dark:text-amber-400">emin değil · </span>}{portionText}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => update(it.key, { servings: Math.max(unitStep(it.food?.unit), it.servings - unitStep(it.food?.unit)) })} className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Azalt"><Minus className="w-3 h-3" /></button>
-                        <span className="w-7 text-center text-xs font-black tabular-nums">{String(it.servings).replace('.', ',')}</span>
-                        <button onClick={() => update(it.key, { servings: Math.min(20, it.servings + unitStep(it.food?.unit)) })} className="w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center" aria-label="Artır"><Plus className="w-3 h-3" /></button>
-                      </div>
-                      <span className="w-10 text-right text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">{Math.round(v.kcal)}</span>
-                     </div>
-                     <p className="mt-1.5 pl-8 text-[11px] font-bold text-slate-500 dark:text-slate-400">
-                       {it.personalized && <span className="text-emerald-600 dark:text-emerald-400">Senin porsiyonuna göre ayarlandı · </span>}
-                       Toplam: {it.food ? servingsText(it.servings, it.food.unit, it.food.portion) : `${String(it.servings).replace('.', ',')} porsiyon`}
-                       {amt && ` ≈ ${Math.round(amt.value * amountFactor)} ${amt.unit}`} · {Math.round(v.kcal)} kcal
-                     </p>
-                    </li>
-                  );
-                })}
-              </ul>
+              <FoodReviewList items={items} onUpdate={update} />
               {note && <p className="text-[11px] text-slate-400">{note}</p>}
               <div className="flex gap-2">
                 <button onClick={reset} className="py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-sm">Yeniden</button>

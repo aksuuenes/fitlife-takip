@@ -152,6 +152,61 @@ Not: kcal/protein/carbs/fat/sugar değerleri TOPLAM değerlerdir (servings dahil
   return { items, note: typeof parsed.note === 'string' ? parsed.note : undefined };
 }
 
+const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack', 'dessert'];
+
+/** Sesle/yazıyla anlatılan öğünleri besin kalemlerine çevirir (konuşma metni → kalemler + su). */
+async function foodText(body: any) {
+  const text = String(body.text || '').trim().slice(0, 800);
+  if (!text) throw Object.assign(new Error('Metin boş'), { status: 400 });
+  const meal = MEAL_TYPES.includes(body.meal) ? body.meal : 'snack';
+  const hour = Number.isFinite(Number(body.hour)) ? Number(body.hour) : 12;
+  const catalog = Array.isArray(body.catalog)
+    ? body.catalog.slice(0, 300).map((s: unknown) => String(s).slice(0, 120)).join('\n')
+    : '';
+
+  const system = `Sen Türk mutfağını çok iyi bilen bir beslenme uzmanısın. Kullanıcının sesle anlattığı (konuşmadan yazıya çevrilmiş,
+yazım hataları olabilen) metinden yediklerini ve içtiklerini çıkarır, besin değerlerini hesaplarsın.
+Yanıtını YALNIZCA geçerli JSON olarak verirsin, başka metin eklemezsin.`;
+
+  const prompt = `Kullanıcının söylediği: "${text}"
+
+Bağlam: şu an saat ${hour}:00, kullanıcı "${meal}" öğününe ekliyor.
+
+Kurallar:
+1. Söylenen her yiyecek/içeceği ayrı kalem yap. Miktar söylenmişse ("2 dilim", "yarım tabak", "bir kase", "200 gram") onu kullan;
+   söylenmemişse o yemeğin tek, ortalama porsiyonunu varsay ve "confidence": "orta" yaz.
+2. Katalogdan eşleşen besini bul. Eşleşme varsa "foodId" alanına id'yi, "servings" alanına söylenen miktarın katalog porsiyonuna oranını yaz
+   (0.5'in katları; adet/dilim/bardak gibi sayılabilenlerde tam sayı). Katalogda yoksa "foodId": null yaz, değerleri kendin hesapla,
+   "portion" alanına söylenen miktarı ("2 dilim (≈60 g)") yaz.
+3. Öğün: kalem için öğün söylenmişse ("kahvaltıda", "öğlen", "akşam yemeğinde", "ara öğün", "tatlı olarak") "meal" alanına
+   breakfast | lunch | dinner | snack | dessert yaz; söylenmemişse "${meal}" yaz.
+4. Sade su içtiyse yiyecek kalemi YAPMA; toplam ml'yi "waterMl" alanına yaz (1 bardak su = 200 ml, 1 şişe = 500 ml). Çay, kahve, ayran gibi
+   içecekler normal kalemdir.
+5. Kullanıcı bir şey yemediğini söylüyor ya da metinde yiyecek yoksa "items" boş dizi olsun ve "note" alanında nedenini yaz.
+6. Şekeri unutma: "şekerli çay", "bal" gibi ifadeleri hesaba kat.
+
+Katalog (id|ad|porsiyon):
+${catalog}
+
+JSON formatı:
+{
+  "items": [
+    {"foodId": "simit" | null, "name": "Türkçe ad", "portion": "porsiyon açıklaması", "servings": 1, "meal": "breakfast",
+     "kcal": sayı, "protein": sayı, "carbs": sayı, "fat": sayı, "sugar": sayı, "confidence": "yüksek" | "orta" | "düşük"}
+  ],
+  "waterMl": 0,
+  "note": "kullanıcıya kısa not (isteğe bağlı)"
+}
+Not: kcal/protein/carbs/fat/sugar değerleri TOPLAM değerlerdir (servings dahil).`;
+
+  const out = await callClaude(system, [{ type: 'text', text: prompt }], 2000);
+  const parsed = extractJson(out);
+  const items = (Array.isArray(parsed.items) ? parsed.items.slice(0, 20) : [])
+    .map((it: any) => ({ ...it, meal: MEAL_TYPES.includes(it?.meal) ? it.meal : meal }));
+  const waterMl = Math.max(0, Math.min(5000, Math.round(Number(parsed.waterMl) || 0)));
+  return { items, waterMl, note: typeof parsed.note === 'string' ? parsed.note : undefined };
+}
+
 // ---------- Handler ----------
 
 export default async function handler(req: Req, res: Res) {
@@ -168,6 +223,8 @@ export default async function handler(req: Req, res: Res) {
         return res.status(200).json(await healthAnalysis(body));
       case 'food-photo':
         return res.status(200).json(await foodPhoto(body));
+      case 'food-text':
+        return res.status(200).json(await foodText(body));
       default:
         return res.status(400).json({ error: 'Bilinmeyen görev' });
     }
