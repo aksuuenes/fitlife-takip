@@ -23,7 +23,7 @@ const GymSessionPage = lazy(() => import('./components/gym/GymSessionPage'));
 const Notes = lazy(() => import('./components/Notes'));
 const Nutrition = lazy(() => import('./components/Nutrition'));
 const MenstrualCycle = lazy(() => import('./components/MenstrualCycle'));
-import AuthGate from './components/AuthGate';
+const AuthGate = lazy(() => import('./components/AuthGate'));
 
 // Sayfa geçişlerinde gösterilecek şık yükleme ekranı
 function PageLoader() {
