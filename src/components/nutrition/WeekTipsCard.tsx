@@ -49,7 +49,7 @@ export default function WeekTipsCard({ weightChange }: { weightChange: number | 
   return (
     <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between">
       <div>
-        <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-5">Bu hafta</h2>
+        <h2 className="text-lg font-display font-bold text-slate-900 dark:text-white mb-5">Öneriler</h2>
         <div className="space-y-4">
           {items.map(it => (
             <div key={it.title} className={`border-l-2 ${it.color} pl-3.5 py-0.5 rounded-none`}>

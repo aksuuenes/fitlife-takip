@@ -16,6 +16,7 @@ import MedicationTracker from './MedicationTracker';
 import WorkoutCalendar from './WorkoutCalendar';
 
 import { parseNumber, getBMIStatus } from '../lib/utils';
+import WeekSummaryCard from './WeekSummaryCard';
 const WeightChart = lazy(() => import('./WeightChart'));
 
 export default function Dashboard() {
@@ -218,6 +219,11 @@ export default function Dashboard() {
       {/* Bugünün beslenme özeti */}
       <section className="w-full">
         <NutritionTodayCard />
+      </section>
+
+      {/* Son 7 günün özeti */}
+      <section className="w-full">
+        <WeekSummaryCard />
       </section>
 
       {/* Daily Trackers Row (Perfectly Aligned side-by-side) */}
