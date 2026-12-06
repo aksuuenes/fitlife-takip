@@ -41,7 +41,7 @@ export default function ReloadPrompt() {
   if (!offlineReady && !needRefresh) return null;
 
   return (
-    <div className="fixed right-4 left-4 sm:left-auto bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-4 z-[9999] p-5 bg-white dark:bg-slate-900 border border-indigo-100 dark:border-indigo-900/40 rounded-2xl shadow-2xl flex flex-col gap-3 max-w-sm w-full sm:w-auto animate-in slide-in-from-bottom-5 fade-in duration-300">
+    <div className="fixed right-4 left-4 sm:left-auto bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-4 z-[9999] p-5 bg-white dark:bg-slate-900 border border-indigo-100 dark:border-indigo-900/40 rounded-2xl shadow-2xl flex flex-col gap-3 sm:max-w-sm sm:w-auto animate-in slide-in-from-bottom-5 fade-in duration-300">
       <div className="flex justify-between items-start gap-4">
         <div className="flex items-center gap-2">
           {needRefresh ? (
