@@ -23,6 +23,7 @@ const GymSessionPage = lazy(() => import('./components/gym/GymSessionPage'));
 const Notes = lazy(() => import('./components/Notes'));
 const Nutrition = lazy(() => import('./components/Nutrition'));
 const MenstrualCycle = lazy(() => import('./components/MenstrualCycle'));
+const Settings = lazy(() => import('./components/Settings'));
 const AuthGate = lazy(() => import('./components/AuthGate'));
 
 // Sayfa geçişlerinde gösterilecek şık yükleme ekranı
@@ -103,6 +104,7 @@ function AppContent() {
                   <Route path="/notes" element={<Notes />} />
                   <Route path="/nutrition" element={<Nutrition />} />
                   <Route path="/cycle" element={<MenstrualCycle />} />
+                  <Route path="/settings" element={<Settings />} />
                 </Routes>
               </Suspense>
             </Layout>

@@ -1,0 +1,25 @@
+# Hatırlatma bildirimleri: her 15 dakikada bir sunucuya "zamanı gelenleri gönder" der (api/push.ts).
+# GitHub zamanlanmış işleri birkaç dakika gecikmeli çalıştırabilir; sunucu 90 dakikalık pencereyle bunu tolere eder.
+name: Hatırlatmalar
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Zamanı gelen hatırlatmaları gönder
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SITE: https://fitlife-takip.vercel.app
+        run: |
+          # Sunucu tarafı henüz kurulmadıysa sessizce geç
+          if ! curl -fsS "$SITE/api/push" | grep -q '"enabled":true'; then
+            echo "Bildirim sunucusu kurulu değil, atlanıyor."; exit 0
+          fi
+          if [ -z "$CRON_SECRET" ]; then echo "CRON_SECRET tanımlı değil"; exit 0; fi
+          curl -fsS --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/push?cron=1"

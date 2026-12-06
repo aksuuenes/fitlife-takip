@@ -49,6 +49,7 @@ export default function Layout({ children }: LayoutProps) {
     { name: 'Geçmiş', path: '/history', icon: Calendar },
     { name: 'Analizler', path: '/analysis', icon: BarChart3 },
     { name: 'Profil', path: '/profile', icon: UserIcon },
+    { name: 'Ayarlar', path: '/settings', icon: Settings },
   ].filter(hideMale);
 
   // Mobil alt sekme çubuğu: 4 sekme + ortada büyük "+" butonu
@@ -62,10 +63,11 @@ export default function Layout({ children }: LayoutProps) {
     { name: 'Döngü', path: '/cycle', icon: Droplets },
     { name: 'Geçmiş', path: '/history', icon: Calendar },
     { name: 'Profil', path: '/profile', icon: UserIcon },
+    { name: 'Ayarlar', path: '/settings', icon: Settings },
   ].filter(hideMale);
   const pageTitles: Record<string, string> = {
     '/': 'FitLife', '/add': 'Kayıt Ekle', '/nutrition': 'Beslenme', '/notes': 'Notlar', '/cycle': 'Döngü',
-    '/history': 'Geçmiş', '/analysis': 'Analizler', '/profile': 'Profil', '/workout': 'Antrenman',
+    '/history': 'Geçmiş', '/analysis': 'Analizler', '/profile': 'Profil', '/workout': 'Antrenman', '/settings': 'Ayarlar',
   };
   const pageTitle = pageTitles[location.pathname] || 'FitLife';
   const isMoreActive = moreItems.some(i => i.path === location.pathname);
