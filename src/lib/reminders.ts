@@ -110,7 +110,20 @@ export async function enableOnThisDevice(uid: string, publicKey: string): Promis
     : 'Bildirim izni verilmedi.');
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(publicKey) });
+  if (!sub) {
+    try {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(publicKey) });
+    } catch (e: any) {
+      // Brave varsayılan olarak Google'ın bildirim servisini kapatır → "Registration failed - push service error"
+      if (/push service/i.test(String(e?.message)) || e?.name === 'AbortError') {
+        const brave = !!(navigator as any).brave;
+        throw new Error(brave
+          ? "Brave'de bildirim servisi kapalı. brave://settings/privacy adresinde \"Use Google services for push messaging\" (Anlık mesajlaşma için Google hizmetlerini kullan) seçeneğini aç, Brave'i yeniden başlat ve tekrar dene."
+          : 'Tarayıcı bildirim servisine bağlanamadı. İnternet bağlantını ya da reklam/DNS engelleyicini kontrol edip tekrar dene; olmazsa Chrome veya telefonda ana ekran uygulamasını kullan.');
+      }
+      throw e;
+    }
+  }
   const json = sub.toJSON();
   await setDoc(ref(uid), {
     subs: { [subId(sub.endpoint)]: { endpoint: sub.endpoint, keys: json.keys, device: deviceName(), at: new Date().toISOString() } },
