@@ -54,7 +54,7 @@ export default function BottomSheet({ onClose, children, className = '' }: {
         role="dialog"
         initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-        className={`relative w-full md:max-w-lg flex flex-col bg-white dark:bg-slate-900 rounded-t-[28px] md:rounded-3xl shadow-2xl ${className}`}
+        className={`app-sheet relative w-full md:max-w-lg flex flex-col bg-white dark:bg-slate-900 rounded-t-[28px] md:rounded-3xl shadow-2xl ${className}`}
         style={{
           maxHeight: keyboardOpen ? vv.height - 8 : Math.min(vv.height * 0.9, vv.height - 24),
           paddingBottom: keyboardOpen ? 0 : 'env(safe-area-inset-bottom)',
