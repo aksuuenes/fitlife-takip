@@ -73,9 +73,9 @@ export default function Layout({ children }: LayoutProps) {
   const isMoreActive = moreItems.some(i => i.path === location.pathname);
 
   return (
-    <div className="h-[100dvh] flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-200">
+    <div className="app-root h-[100dvh] flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans overflow-hidden transition-colors duration-200">
       {/* Sidebar Navigation */}
-      <aside className="hidden md:flex w-72 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex-col shrink-0 transition-colors duration-200 relative">
+      <aside className="app-sidebar hidden md:flex w-72 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 flex-col shrink-0 transition-colors duration-200 relative">
         {/* Subtle decorative futuristic edge lights */}
         <div className="absolute top-0 right-0 w-[1px] h-full hidden pointer-events-none" />
 
@@ -278,7 +278,7 @@ export default function Layout({ children }: LayoutProps) {
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Mobil üst çubuk: durum çubuğunun altında kalır */}
         <header
-          className="md:hidden shrink-0 z-40 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-100/80 dark:border-slate-900"
+          className="app-topbar md:hidden shrink-0 z-40 bg-slate-50/85 dark:bg-slate-950/85 backdrop-blur-xl border-b border-slate-100/80 dark:border-slate-900"
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
           <div className="h-12 px-4 flex items-center justify-between">
@@ -318,7 +318,7 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Mobil alt sekme çubuğu */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800"
+        className="app-tabbar md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200/70 dark:border-slate-800"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
         <div className="h-[60px] grid grid-cols-5 items-center">
@@ -352,7 +352,7 @@ export default function Layout({ children }: LayoutProps) {
             <motion.div
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 340 }}
-              className="relative w-full max-h-[88dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-[28px] px-4 pt-3"
+              className="app-sheet relative w-full max-h-[88dvh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-[28px] px-4 pt-3"
               style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
             >
               <div className="w-10 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 mx-auto mb-3" />

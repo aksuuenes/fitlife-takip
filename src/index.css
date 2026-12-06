@@ -141,12 +141,12 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 /* Global Dark Mode Overrides */
 html.dark body {
-  background-color: #121418 !important;
+  background-color: #070b14 !important;
 }
 
 /* Base surface elements */
 html.dark .bg-white {
-  background-color: #1b1f26 !important;
+  background-color: var(--glass-card) !important;
 }
 /* Koyu kart üzerindeki beyaz butonlar (koyu yazılı) beyaz kalsın */
 html.dark .bg-white.text-slate-950:not([class*="dark:bg-"]):not([class*="dark:text-"]) {
@@ -156,11 +156,11 @@ html.dark .bg-white.text-slate-950:not([class*="dark:bg-"]):not([class*="dark:te
 html.dark .bg-slate-50,
 html.dark .bg-slate-50\/50,
 html.dark .bg-slate-50\/40 {
-  background-color: #15181d !important;
+  background-color: var(--glass-well) !important;
 }
 
 html.dark .bg-slate-100 {
-  background-color: #2a2f38 !important;
+  background-color: var(--glass-chip) !important;
 }
 
 /* Borders and dividers */
@@ -169,7 +169,7 @@ html.dark .border-slate-50,
 html.dark .border-slate-200,
 html.dark .divide-slate-100,
 html.dark .divide-slate-200 {
-  border-color: #2a2f38 !important;
+  border-color: var(--glass-border) !important;
 }
 
 /* Subdue light mode shadow layers */
@@ -201,39 +201,39 @@ html.dark .text-slate-400 {
 
 /* Soft color pill badges in dark mode */
 html.dark .bg-blue-50 {
-  background-color: rgba(76, 154, 114, 0.14) !important;
-  border-color: rgba(76, 154, 114, 0.3) !important;
+  background-color: rgba(34, 211, 238, 0.14) !important;
+  border-color: rgba(34, 211, 238, 0.3) !important;
 }
 
 html.dark .text-blue-600 {
-  color: #93c8aa !important;
+  color: #67e8f9 !important;
 }
 
 html.dark .bg-indigo-50 {
-  background-color: rgba(76, 154, 114, 0.14) !important;
-  border-color: rgba(76, 154, 114, 0.3) !important;
+  background-color: rgba(34, 211, 238, 0.14) !important;
+  border-color: rgba(34, 211, 238, 0.3) !important;
 }
 
 html.dark .text-indigo-700,
 html.dark .text-indigo-650 {
-  color: #93c8aa !important;
+  color: #67e8f9 !important;
 }
 
 /* Forms & Field states */
 html.dark input,
 html.dark select,
 html.dark textarea {
-  background-color: #15181d !important;
+  background-color: var(--glass-well) !important;
   color: #f8fafc !important;
-  border-color: #2a2f38 !important;
+  border-color: var(--glass-border) !important;
 }
 
 html.dark input:focus,
 html.dark select:focus,
 html.dark textarea:focus {
-  background-color: #1b1f26 !important;
-  border-color: #4c9a72 !important;
-  --tw-ring-color: rgba(76, 154, 114, 0.2) !important;
+  background-color: var(--glass-solid) !important;
+  border-color: #22d3ee !important;
+  --tw-ring-color: rgba(34, 211, 238, 0.2) !important;
 }
 
 html.dark input::placeholder,
@@ -244,7 +244,7 @@ html.dark textarea::placeholder {
 /* Interactive list state controls */
 html.dark .hover\:bg-slate-50:hover,
 html.dark .hover\:bg-slate-50\/60:hover {
-  background-color: #252a33 !important;
+  background-color: rgba(148,163,184,0.08) !important;
 }
 
 /* ========== MOBILE OPTIMIZATIONS ========== */
@@ -319,29 +319,29 @@ html.dark .bg-blue-100\/30:not([class*="dark:bg-"]) { background-color: rgba(59,
 html.dark .bg-blue-50\/40:not([class*="dark:bg-"]) { background-color: rgba(59,130,246,0.1) !important; border-color: rgba(59,130,246,0.25) !important; }
 html.dark .bg-blue-50\/50:not([class*="dark:bg-"]) { background-color: rgba(59,130,246,0.1) !important; border-color: rgba(59,130,246,0.25) !important; }
 html.dark .bg-cyan-50:not([class*="dark:bg-"]) { background-color: rgba(6,182,212,0.1) !important; border-color: rgba(6,182,212,0.25) !important; }
-html.dark .bg-emerald-100:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-100\/30:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-100\/80:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/20:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/30:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/40:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/5:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/60:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-emerald-50\/70:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/10:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/20:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/30:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/40:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/50:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/60:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-indigo-50\/70:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
+html.dark .bg-emerald-100:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-100\/30:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-100\/80:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/20:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/30:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/40:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/5:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/60:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-emerald-50\/70:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/10:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/20:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/30:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/40:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/50:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/60:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-indigo-50\/70:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
 html.dark .bg-orange-100:not([class*="dark:bg-"]) { background-color: rgba(249,115,22,0.1) !important; border-color: rgba(249,115,22,0.25) !important; }
 html.dark .bg-orange-50:not([class*="dark:bg-"]) { background-color: rgba(249,115,22,0.1) !important; border-color: rgba(249,115,22,0.25) !important; }
 html.dark .bg-orange-50\/40:not([class*="dark:bg-"]) { background-color: rgba(249,115,22,0.1) !important; border-color: rgba(249,115,22,0.25) !important; }
-html.dark .bg-purple-100:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-purple-50:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
-html.dark .bg-purple-50\/40:not([class*="dark:bg-"]) { background-color: rgba(76,154,114,0.12) !important; border-color: rgba(76,154,114,0.28) !important; }
+html.dark .bg-purple-100:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-purple-50:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
+html.dark .bg-purple-50\/40:not([class*="dark:bg-"]) { background-color: rgba(34,211,238,0.12) !important; border-color: rgba(34,211,238,0.28) !important; }
 html.dark .bg-red-100:not([class*="dark:bg-"]) { background-color: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.25) !important; }
 html.dark .bg-red-50:not([class*="dark:bg-"]) { background-color: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.25) !important; }
 html.dark .bg-red-50\/30:not([class*="dark:bg-"]) { background-color: rgba(239,68,68,0.1) !important; border-color: rgba(239,68,68,0.25) !important; }
@@ -353,18 +353,18 @@ html.dark .bg-rose-50\/60:not([class*="dark:bg-"]) { background-color: rgba(244,
 html.dark .bg-sky-50:not([class*="dark:bg-"]) { background-color: rgba(14,165,233,0.1) !important; border-color: rgba(14,165,233,0.25) !important; }
 html.dark .bg-sky-50\/50:not([class*="dark:bg-"]) { background-color: rgba(14,165,233,0.1) !important; border-color: rgba(14,165,233,0.25) !important; }
 html.dark .bg-sky-50\/80:not([class*="dark:bg-"]) { background-color: rgba(14,165,233,0.1) !important; border-color: rgba(14,165,233,0.25) !important; }
-html.dark .bg-slate-100\/40:not([class*="dark:bg-"]) { background-color: #2a2f38 !important; }
-html.dark .bg-slate-100\/80:not([class*="dark:bg-"]) { background-color: #2a2f38 !important; }
-html.dark .bg-slate-50\/20:not([class*="dark:bg-"]) { background-color: #15181d !important; }
-html.dark .bg-slate-50\/60:not([class*="dark:bg-"]) { background-color: #15181d !important; }
-html.dark .bg-slate-50\/70:not([class*="dark:bg-"]) { background-color: #15181d !important; }
-html.dark .bg-slate-50\/80:not([class*="dark:bg-"]) { background-color: #15181d !important; }
-html.dark .bg-slate-50\/85:not([class*="dark:bg-"]) { background-color: #15181d !important; }
+html.dark .bg-slate-100\/40:not([class*="dark:bg-"]) { background-color: var(--glass-chip) !important; }
+html.dark .bg-slate-100\/80:not([class*="dark:bg-"]) { background-color: var(--glass-chip) !important; }
+html.dark .bg-slate-50\/20:not([class*="dark:bg-"]) { background-color: var(--glass-well) !important; }
+html.dark .bg-slate-50\/60:not([class*="dark:bg-"]) { background-color: var(--glass-well) !important; }
+html.dark .bg-slate-50\/70:not([class*="dark:bg-"]) { background-color: var(--glass-well) !important; }
+html.dark .bg-slate-50\/80:not([class*="dark:bg-"]) { background-color: var(--glass-well) !important; }
+html.dark .bg-slate-50\/85:not([class*="dark:bg-"]) { background-color: var(--glass-well) !important; }
 html.dark .text-amber-800:not([class*="dark:text-"]) { color: #fde68a !important; }
-html.dark .text-emerald-800:not([class*="dark:text-"]) { color: #a7f3d0 !important; }
-html.dark .text-emerald-900:not([class*="dark:text-"]) { color: #a7f3d0 !important; }
-html.dark .text-indigo-800:not([class*="dark:text-"]) { color: #bcdfca !important; }
-html.dark .text-indigo-900:not([class*="dark:text-"]) { color: #bcdfca !important; }
+html.dark .text-emerald-800:not([class*="dark:text-"]) { color: #a5f3fc !important; }
+html.dark .text-emerald-900:not([class*="dark:text-"]) { color: #a5f3fc !important; }
+html.dark .text-indigo-800:not([class*="dark:text-"]) { color: #a5f3fc !important; }
+html.dark .text-indigo-900:not([class*="dark:text-"]) { color: #a5f3fc !important; }
 html.dark .text-sky-900:not([class*="dark:text-"]) { color: #bae6fd !important; }
 
 /* ========== MOBİL UYGULAMA GÖRÜNÜMÜ ========== */
@@ -407,5 +407,73 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, te
 input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: none;
   border-color: var(--color-emerald-500);
-  box-shadow: 0 0 0 3px rgba(76, 154, 114, 0.15);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+}
+
+/* ========== KOYU CAM TEMA (Kasım 2026 taslağı) ==========
+   Lacivert zemin + camgöbeği ışık hâlesi, yarı saydam kartlar, camgöbeği vurgu.
+   Vurgu ve yüzey renkleri değişkenlerle değişir; açık tema etkilenmez. */
+html.dark {
+  color-scheme: dark;
+  --glass-card: rgba(19, 28, 46, 0.62);
+  --glass-solid: #0f172a;
+  --glass-well: rgba(2, 6, 23, 0.45);
+  --glass-chip: rgba(148, 163, 184, 0.12);
+  --glass-border: rgba(148, 163, 184, 0.16);
+  --glass-accent-ink: #04111c;
+  /* Nötrler: soğuk lacivert tonlar */
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #070b14;
+  /* Vurgu: yeşil yerine camgöbeği (eski indigo/mavi/mor sınıfları da aynı skalaya bağlı) */
+  --c50: #ecfeff; --c100: #cffafe; --c200: #a5f3fc; --c300: #67e8f9; --c400: #22d3ee;
+  --c500: #22d3ee; --c600: #22d3ee; --c700: #06b6d4; --c800: #0e7490; --c900: #164e63; --c950: #083344;
+  --color-emerald-50: var(--c50); --color-emerald-100: var(--c100); --color-emerald-200: var(--c200); --color-emerald-300: var(--c300); --color-emerald-400: var(--c400); --color-emerald-500: var(--c500); --color-emerald-600: var(--c600); --color-emerald-700: var(--c700); --color-emerald-800: var(--c800); --color-emerald-900: var(--c900); --color-emerald-950: var(--c950);
+  --color-indigo-50: var(--c50); --color-indigo-100: var(--c100); --color-indigo-200: var(--c200); --color-indigo-300: var(--c300); --color-indigo-400: var(--c400); --color-indigo-500: var(--c500); --color-indigo-600: var(--c600); --color-indigo-700: var(--c700); --color-indigo-800: var(--c800); --color-indigo-900: var(--c900); --color-indigo-950: var(--c950);
+  --color-blue-50: var(--c50); --color-blue-100: var(--c100); --color-blue-200: var(--c200); --color-blue-300: var(--c300); --color-blue-400: var(--c400); --color-blue-500: var(--c500); --color-blue-600: var(--c600); --color-blue-700: var(--c700); --color-blue-800: var(--c800); --color-blue-900: var(--c900); --color-blue-950: var(--c950);
+  --color-purple-50: var(--c50); --color-purple-100: var(--c100); --color-purple-200: var(--c200); --color-purple-300: var(--c300); --color-purple-400: var(--c400); --color-purple-500: var(--c500); --color-purple-600: var(--c600); --color-purple-700: var(--c700); --color-purple-800: var(--c800); --color-purple-900: var(--c900); --color-purple-950: var(--c950);
+  --color-violet-50: var(--c50); --color-violet-100: var(--c100); --color-violet-200: var(--c200); --color-violet-300: var(--c300); --color-violet-400: var(--c400); --color-violet-500: var(--c500); --color-violet-600: var(--c600); --color-violet-700: var(--c700); --color-violet-800: var(--c800); --color-violet-900: var(--c900); --color-violet-950: var(--c950);
+  --color-brand-600: #22d3ee;
+}
+
+/* Zemin: üstte camgöbeği hâle, solda hafif mavi, lacivertten siyaha */
+html.dark .app-root {
+  background:
+    radial-gradient(420px 320px at 85% 0%, rgba(34, 211, 238, 0.18), transparent 70%),
+    radial-gradient(380px 300px at 0% 55%, rgba(56, 189, 248, 0.09), transparent 70%),
+    linear-gradient(180deg, #0b1220 0%, #070b14 100%) !important;
+}
+
+/* Kartlar: yarı saydam cam, ince açık kenar, üst kenarda ışık */
+html.dark .dark\:bg-slate-900 { background-color: var(--glass-card); }
+html.dark .bg-white:is(.rounded-2xl, .rounded-3xl),
+html.dark .dark\:bg-slate-900:is(.rounded-2xl, .rounded-3xl) {
+  border-color: var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 40px -24px rgba(0, 0, 0, 0.7) !important;
+}
+
+/* Açılır pencereler ve alt sayfalar opak kalsın (arkadaki içerik görünmesin) */
+html.dark .fixed.bg-white,
+html.dark .fixed.dark\:bg-slate-900,
+html.dark .fixed > .bg-white,
+html.dark .fixed > .dark\:bg-slate-900,
+html.dark .app-sheet {
+  background-color: var(--glass-solid) !important;
+}
+
+/* Üst çubuk, yan menü ve alt menü: buzlu cam */
+html.dark .app-topbar { background-color: rgba(11, 18, 32, 0.72) !important; border-color: var(--glass-border) !important; }
+html.dark .app-tabbar { background-color: rgba(15, 23, 42, 0.72) !important; border-color: var(--glass-border) !important; -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); }
+html.dark .app-sidebar { background-color: rgba(11, 18, 32, 0.6) !important; border-color: var(--glass-border) !important; }
+
+/* Camgöbeği dolgulu butonlarda yazı koyu (beyaz yazı okunmuyor) */
+html.dark :is(.bg-emerald-400, .bg-emerald-500, .bg-emerald-600, .bg-indigo-500, .bg-indigo-600, .bg-blue-500, .bg-blue-600):is(.text-white) {
+  color: var(--glass-accent-ink) !important;
+}
+html.dark .shadow-emerald-500\/30 { --tw-shadow-color: rgba(34, 211, 238, 0.45) !important; }
+
+/* Odak halkası */
+html.dark input:focus-visible, html.dark select:focus-visible, html.dark textarea:focus-visible {
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
 }
