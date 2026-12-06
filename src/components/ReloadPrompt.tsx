@@ -54,7 +54,7 @@ export default function ReloadPrompt() {
             </div>
           )}
           <h3 className="font-extrabold text-slate-900 dark:text-white text-sm tracking-tight">
-            {offlineReady ? 'Çevrimdışı Mod Hazır' : 'Yeni Sürüm Mevcut!'}
+            {offlineReady ? 'İnternetsiz de açılır' : 'Yeni sürüm hazır'}
           </h3>
         </div>
         <button 
@@ -67,7 +67,7 @@ export default function ReloadPrompt() {
       
       <p className="text-xs text-slate-500 dark:text-slate-400 font-medium pl-10 leading-relaxed">
         {offlineReady 
-          ? 'Uygulama artık internet bağlantısı olmadan da tam performansla kullanılabilir.' 
+          ? 'Uygulama bu cihaza kaydedildi.' 
           : 'Uygulamanın arayüzünde veya altyapısında yeni güncellemeler yapıldı. Yenilikleri görmek için şimdi yenileyin.'}
       </p>
       

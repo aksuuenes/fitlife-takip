@@ -477,3 +477,16 @@ html.dark .shadow-emerald-500\/30 { --tw-shadow-color: rgba(34, 211, 238, 0.45) 
 html.dark input:focus-visible, html.dark select:focus-visible, html.dark textarea:focus-visible {
   box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
 }
+
+/* Açık temada siyah, koyu temada beyaz olan "ters" düğmeler: koyu camda bembeyaz kalmasın, camgöbeği tonlu cam olsun */
+html.dark :is(button, a)[class*="dark:bg-white"],
+html.dark :is(button, a)[class*="dark:bg-slate-100"] {
+  background-color: rgba(34, 211, 238, 0.14) !important;
+  border: 1px solid rgba(34, 211, 238, 0.45) !important;
+  color: #e6fbff !important;
+  box-shadow: none !important;
+}
+html.dark :is(button, a)[class*="dark:bg-white"] *,
+html.dark :is(button, a)[class*="dark:bg-slate-100"] * { color: inherit; }
+html.dark :is(button, a)[class*="dark:bg-white"]:hover,
+html.dark :is(button, a)[class*="dark:bg-slate-100"]:hover { background-color: rgba(34, 211, 238, 0.22) !important; }

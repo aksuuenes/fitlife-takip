@@ -96,7 +96,7 @@ export async function analyzeFoodText(
   text: string,
   meal: string,
   catalog: string[],
-): Promise<{ items: (PhotoFoodItem & { meal?: string })[]; waterMl: number; note?: string }> {
+): Promise<{ items: (PhotoFoodItem & { meal?: string })[]; waterMl: number; weightKg?: number; note?: string }> {
   return postAI({ task: 'food-text', text: text.trim(), meal, hour: new Date().getHours(), catalog });
 }
 
