@@ -21,7 +21,8 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   açıklama yazılmadığında öğrenilir/uygulanır (`learnPortions`). Fotoğrafla eklenen öğün `MealEntry.source = 'photo'`.
 - **Sesle ekle** (`food-text`): Beslenme sayfasındaki "Sesle ekle" kısayolu / besin ekleme sayfasının "Sesle" sekmesi (`nutrition/VoiceTab.tsx`).
   Tarayıcının konuşma tanıma özelliği (`webkitSpeechRecognition`, `tr-TR`) metne çevirir; yoksa klavye mikrofonuyla yazdırılır. Sunucu metni
-  kalemlere + öğüne ("kahvaltıda…") + sade su ml'sine ayırır; su günün suyuna eklenir. Kayıt `source = 'voice'`. Kontrol listesi fotoğrafla ortak: `nutrition/FoodReview.tsx`. İstemci tarafı: `src/services/aiService.ts`.
+  kalemlere + öğüne ("kahvaltıda…") + sade su ml'sine ayırır; su günün suyuna eklenir; söylenen tartı kilosu (`weightKg`) yeni ölçüm kaydı olur. Kayıt `source = 'voice'`.
+  Ana sayfadaki beslenme kartında mikrofon → `/nutrition?voice=1` (adres `history.replaceState` ile temizlenir; router ile temizlemek sayfayı yeniden kurar). Kontrol listesi fotoğrafla ortak: `nutrition/FoodReview.tsx`. İstemci tarafı: `src/services/aiService.ts`.
 - `npm run dev` `/api` fonksiyonlarını çalıştırmaz; AI'yi yerelde denemek için `npx vercel dev`.
 
 ## Hatırlatma bildirimleri (Web Push)
@@ -107,7 +108,7 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
 - Görselleri service worker önbelleğine (`globPatterns`) ekleme; `public/images` çalışma anında önbelleğe alınıyor. Yeni görselleri ≤640px ve sıkıştırılmış ekle.
 - **Koyu tema = koyu cam** (`src/index.css` sonundaki blok): `html.dark` altında vurgu skalası (emerald/indigo/blue/purple/violet) camgöbeğine,
   slate 700–950 laciverte bağlanır; `--glass-*` değişkenleri yüzeyler. Layout sınıfları `app-root/app-topbar/app-tabbar/app-sidebar/app-sheet`.
-  Açılır pencere paneli `.fixed` içinde ya da `app-sheet` olmalı (opak kalsın). Camgöbeği dolgulu butonda beyaz yazı otomatik koyulaşır.
+  Açılır pencere paneli `.fixed` içinde ya da `app-sheet` olmalı (opak kalsın). Camgöbeği dolgulu butonda beyaz yazı otomatik koyulaşır. Açık temada siyah / koyuda beyaz (`dark:bg-white`, `dark:bg-slate-100`) düğme ve bağlantılar koyuda camgöbeği tonlu cama çevrilir.
 - Mobilde input yazı boyutu 16px (iOS yakınlaştırmasını önler) — `index.css`.
 - Değişiklikleri ayrı dalda yap, PR aç; `master`'a birleştirmeden önce kullanıcıya sor (birleştirme = canlı yayın).
 - Build kontrolü: `npm run build` ve `npx tsc --noEmit`.

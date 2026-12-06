@@ -158,6 +158,17 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* İlk kullanım: ölçüm yokken yönlendir */}
+      {!loading && !activeWeight && !activeHeight && (
+        <Link to="/add" className="flex items-center gap-3 rounded-3xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/70 dark:bg-emerald-500/5 p-4">
+          <span className="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0"><Plus className="w-5 h-5" /></span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-display font-black text-slate-900 dark:text-white">İlk ölçümünü gir</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">Boy ve kilonu ekle; BMI, kalori hedefin ve grafiklerin hesaplansın.</span>
+          </span>
+        </Link>
+      )}
+
       {/* Metric Grid */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm transition-all hover:scale-[1.01] hover:shadow-md dark:shadow-none duration-200">

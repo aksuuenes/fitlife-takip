@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Droplet, Loader2, Mic, Square } from 'lucide-react';
+import { AlertCircle, Droplet, Loader2, Mic, Scale, Square } from 'lucide-react';
 import type { MealEntry, MealType } from '../../types';
 import { analyzeFoodText } from '../../services/aiService';
 import { TURKISH_FOODS, unitStep } from '../../lib/turkishFoods';
@@ -22,10 +22,11 @@ const MIC_ERRORS: Record<string, string> = {
 };
 
 /** Sesle ekle: konuş (ya da yaz) → yediklerin besin listesine çevrilir → kontrol edip ekle. */
-export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
+export default function VoiceTab({ meal, onAddMany, onAddWater, onAddWeight, autoStart }: {
   meal: MealType;
   onAddMany: (e: NewEntry[]) => void;
   onAddWater: (ml: number) => void;
+  onAddWeight: (kg: number) => void;
   autoStart?: boolean;
 }) {
   const [text, setText] = useState('');
@@ -36,6 +37,8 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
   const [items, setItems] = useState<ReviewItem[]>([]);
   const [waterMl, setWaterMl] = useState(0);
   const [addWater, setAddWater] = useState(true);
+  const [weightKg, setWeightKg] = useState(0);
+  const [addWeight, setAddWeight] = useState(true);
   const recRef = useRef<any>(null);
   const finalRef = useRef('');
   const textRef = useRef('');
@@ -43,7 +46,7 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
 
   const analyze = async (input = textRef.current) => {
     if (!input.trim()) return;
-    setStatus('loading'); setError(''); setItems([]); setNote(undefined); setWaterMl(0);
+    setStatus('loading'); setError(''); setItems([]); setNote(undefined); setWaterMl(0); setWeightKg(0);
     try {
       const catalog = TURKISH_FOODS.map(f => `${f.id}|${f.name}|${f.portion}`);
       const result = await analyzeFoodText(input, meal, catalog);
@@ -66,6 +69,8 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
       setItems(list);
       setWaterMl(result.waterMl || 0);
       setAddWater(true);
+      setWeightKg(result.weightKg || 0);
+      setAddWeight(true);
       setNote(result.note);
       setStatus('done');
     } catch (e: any) {
@@ -122,9 +127,11 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
   const selected = items.filter(i => i.checked);
   const total = selected.reduce((s, it) => s + scaleItem(it).kcal, 0);
   const water = addWater ? waterMl : 0;
+  const weight = addWeight ? weightKg : 0;
 
   const save = () => {
     if (water > 0) onAddWater(water);
+    if (weight > 0) onAddWeight(weight);
     onAddMany(selected.map(it => {
       const v = scaleItem(it);
       return {
@@ -137,7 +144,7 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
     }));
   };
 
-  const reset = () => { setText(''); setItems([]); setWaterMl(0); setStatus('idle'); setError(''); setNote(undefined); };
+  const reset = () => { setText(''); setItems([]); setWaterMl(0); setWeightKg(0); setStatus('idle'); setError(''); setNote(undefined); };
 
   return (
     <div className="px-5 pb-5 overflow-y-auto space-y-4">
@@ -155,7 +162,7 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
                 <p className="font-display font-black text-slate-900 dark:text-white">
                   {listening ? 'Dinliyorum… bitince dokun' : 'Dokun ve ne yediğini söyle'}
                 </p>
-                <p className="text-xs text-slate-400 mt-1">Örn: "Kahvaltıda iki yumurta, bir simit ve şekersiz çay, öğlen yarım tabak pilav yedim, iki bardak su içtim"</p>
+                <p className="text-xs text-slate-400 mt-1">Örn: "Kahvaltıda iki yumurta, bir simit ve şekersiz çay, öğlen yarım tabak pilav yedim, iki bardak su içtim, kilom 82,4"</p>
               </div>
             </>
           ) : (
@@ -201,7 +208,7 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
             <p className="text-sm text-slate-700 dark:text-slate-200">"{text}"</p>
           </div>
 
-          {items.length === 0 && waterMl === 0 ? (
+          {items.length === 0 && waterMl === 0 && weightKg === 0 ? (
             <div className="text-center text-sm text-slate-400 py-4">
               {note || 'Söylediklerinde yiyecek bulunamadı.'}
               <button onClick={reset} className="block mx-auto mt-2 text-emerald-600 font-bold underline">Tekrar dene</button>
@@ -225,12 +232,20 @@ export default function VoiceTab({ meal, onAddMany, onAddWater, autoStart }: {
                   <span className="text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">{waterMl} ml</span>
                 </button>
               )}
+              {weightKg > 0 && (
+                <button onClick={() => setAddWeight(v => !v)}
+                  className={`w-full flex items-center gap-2.5 rounded-2xl border p-3 text-left ${addWeight ? 'border-violet-200 dark:border-violet-500/30 bg-violet-50/60 dark:bg-violet-500/5' : 'border-slate-100 dark:border-slate-800 opacity-50'}`}>
+                  <span className={`w-6 h-6 rounded-lg flex items-center justify-center ${addWeight ? 'bg-violet-500 text-white' : 'bg-slate-200 dark:bg-slate-700'}`}><Scale className="w-3.5 h-3.5" /></span>
+                  <span className="flex-1 text-sm font-bold text-slate-800 dark:text-slate-100">Bugünkü kilo</span>
+                  <span className="text-sm font-black tabular-nums text-slate-700 dark:text-slate-200">{String(weightKg).replace('.', ',')} kg</span>
+                </button>
+              )}
               {note && <p className="text-[11px] text-slate-400">{note}</p>}
               <div className="flex gap-2">
                 <button onClick={reset} className="py-3.5 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-black text-sm">Yeniden</button>
-                <button onClick={save} disabled={selected.length === 0 && water === 0}
+                <button onClick={save} disabled={selected.length === 0 && water === 0 && weight === 0}
                   className="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black disabled:opacity-40">
-                  {selected.length > 0 ? `${selected.length} besini ekle · ${Math.round(total)} kcal` : 'Ekle'}{water > 0 ? ` + ${water} ml su` : ''}
+                  {selected.length > 0 ? `${selected.length} besini ekle · ${Math.round(total)} kcal` : 'Ekle'}{water > 0 ? ` + ${water} ml su` : ''}{weight > 0 ? ` + kilo` : ''}
                 </button>
               </div>
               <p className="text-[10px] text-center text-slate-400">Anlatılandan tahminler yaklaşıktır; miktarları kontrol etmeyi unutma.</p>

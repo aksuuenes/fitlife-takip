@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Salad, CakeSlice, Sun, Soup, Moon, Apple, Plus, Minus, X, Search, Trash2, ChevronLeft, ChevronRight, Loader2, Pencil, Target, Check, Camera, Sparkles, AlertCircle, Star, Clock, Copy, CalendarDays, ClipboardList, BarChart3, Mic } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { firebaseService } from '../services/firebaseService';
+import { storageService } from '../services/storageService';
+import { HealthRecord } from '../types';
 import { MealEntry, MealType } from '../types';
 import { FoodItem, FOOD_CATEGORY_LABELS, FoodCategory, TURKISH_FOODS, searchFoods, withSugar, portionAmount, servingsText, unitStep, unitTitle } from '../lib/turkishFoods';
 import { analyzeFoodPhoto, resizeImage, PhotoFoodItem, isAIEnabled } from '../services/aiService';
@@ -45,6 +50,17 @@ export default function Nutrition() {
   const water = useWaterStore();
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   useEffect(() => { isAIEnabled().then(setVoiceEnabled); }, []);
+  const { user, activeProfileId, updateActiveSubProfile } = useAuth();
+
+  // Ana sayfadaki mikrofon kısayolu: /nutrition?voice=1 → sesle ekle hemen açılsın
+  // (adres router'a haber vermeden temizlenir; aksi halde sayfa yeniden kurulup açılan ekran kapanır)
+  const [params] = useSearchParams();
+  useEffect(() => {
+    if (params.get('voice') !== '1') return;
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    setSheetVoice(true);
+    setSheetMeal(mealForNow());
+  }, [params]);
   const [editing, setEditing] = useState<MealEntry | null>(null);
   const [goalOpen, setGoalOpen] = useState(false);
   const store = useMealStore();
@@ -124,6 +140,27 @@ export default function Nutrition() {
       setWaterRev(v => v + 1);
     } catch (e) {
       console.error('Su eklenemedi:', e);
+    }
+  };
+  // Sesle eklemede söylenen tartı kilosunu yeni ölçüm olarak kaydet (boy/yaş son ölçümden)
+  const addWeight = async (kg: number) => {
+    if (!activeProfileId) return;
+    const last: any = records[records.length - 1] || {};
+    const height = Number(last.height) || body.height || 0;
+    const m = height > 3 ? height / 100 : height;
+    const rec: HealthRecord = {
+      id: Date.now().toString(), userId: user?.uid || 'local', date: new Date().toISOString(),
+      weight: kg, height: height > 3 ? height : height * 100, bmi: m > 0 ? Math.round((kg / (m * m)) * 10) / 10 : 0,
+      age: Number(last.age) || body.age || 0, sleepHours: Number(last.sleepHours) || 0,
+      injuries: last.injuries || '', healthStatus: last.healthStatus || '', notes: 'Sesle eklendi',
+    };
+    try {
+      if (user) await firebaseService.saveHealthRecord(user.uid, activeProfileId, rec);
+      else storageService.saveRecord(rec, activeProfileId);
+      await updateActiveSubProfile({ initialWeight: kg });
+    } catch (e) {
+      console.error('Kilo kaydedilemedi:', e);
+      alert('Kilo kaydedilemedi.');
     }
   };
   const removeEntry = (id: string) => persist(entries.filter(e => e.id !== id));
@@ -357,6 +394,7 @@ export default function Nutrition() {
             onAdd={(entry) => { addEntry(entry); setSheetMeal(null); setSheetVoice(false); }}
             onAddMany={(list) => { addEntries(list); setSheetMeal(null); setSheetVoice(false); }}
             onAddWater={addWater}
+            onAddWeight={addWeight}
             startVoice={sheetVoice}
             products={settings.products || {}}
             onSaveProduct={(p) => update(s => ({ products: { ...(s.products || {}), [p.code]: p } }))}
@@ -433,8 +471,9 @@ function QuickSection({ title, icon: Icon, items, isFav, onPick, onQuickAdd }: {
   );
 }
 
-function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, onClose, onAdd, onAddMany, onAddWater, startVoice, portionMemory, onLearnPortions, products, onSaveProduct }: {
+function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, onClose, onAdd, onAddMany, onAddWater, onAddWeight, startVoice, portionMemory, onLearnPortions, products, onSaveProduct }: {
   onAddWater: (ml: number) => void;
+  onAddWeight: (kg: number) => void;
   startVoice?: boolean;
   products: Record<string, PackagedProduct>;
   onSaveProduct: (p: PackagedProduct) => void;
@@ -607,7 +646,7 @@ function AddFoodSheet({ meal, favorites, recents, onToggleFavorite, yesterday, o
           <BarcodeTab products={products} onSaveProduct={onSaveProduct}
             onAdd={(b) => onAdd({ meal, foodId: `barcode:${b.code}`, name: b.name, portion: b.portion, servings: 1, kcal: b.kcal, protein: b.protein, carbs: b.carbs, fat: b.fat, ...(b.sugar != null ? { sugar: b.sugar } : {}) })} />
         )}
-        {tab === 'voice' && photoEnabled && <VoiceTab meal={meal} onAddMany={onAddMany} onAddWater={onAddWater} autoStart={startVoice} />}
+        {tab === 'voice' && photoEnabled && <VoiceTab meal={meal} onAddMany={onAddMany} onAddWater={onAddWater} onAddWeight={onAddWeight} autoStart={startVoice} />}
         {tab === 'photo' && photoEnabled && <PhotoTab meal={meal} onAddMany={onAddMany} portionMemory={portionMemory} onLearn={onLearnPortions} />}
 
         {tab === 'custom' && (

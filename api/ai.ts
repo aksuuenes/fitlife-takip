@@ -184,6 +184,8 @@ Kurallar:
    içecekler normal kalemdir.
 5. Kullanıcı bir şey yemediğini söylüyor ya da metinde yiyecek yoksa "items" boş dizi olsun ve "note" alanında nedenini yaz.
 6. Şekeri unutma: "şekerli çay", "bal" gibi ifadeleri hesaba kat.
+7. Kullanıcı kendi tartı kilosunu söylerse ("kilom 82,4", "bu sabah tartıda 82 geldim") "weightKg" alanına yaz; söylemezse 0.
+   Yemek miktarındaki kiloyu ("yarım kilo karpuz") bununla karıştırma.
 
 Katalog (id|ad|porsiyon):
 ${catalog}
@@ -195,6 +197,7 @@ JSON formatı:
      "kcal": sayı, "protein": sayı, "carbs": sayı, "fat": sayı, "sugar": sayı, "confidence": "yüksek" | "orta" | "düşük"}
   ],
   "waterMl": 0,
+  "weightKg": 0,
   "note": "kullanıcıya kısa not (isteğe bağlı)"
 }
 Not: kcal/protein/carbs/fat/sugar değerleri TOPLAM değerlerdir (servings dahil).`;
@@ -204,7 +207,9 @@ Not: kcal/protein/carbs/fat/sugar değerleri TOPLAM değerlerdir (servings dahil
   const items = (Array.isArray(parsed.items) ? parsed.items.slice(0, 20) : [])
     .map((it: any) => ({ ...it, meal: MEAL_TYPES.includes(it?.meal) ? it.meal : meal }));
   const waterMl = Math.max(0, Math.min(5000, Math.round(Number(parsed.waterMl) || 0)));
-  return { items, waterMl, note: typeof parsed.note === 'string' ? parsed.note : undefined };
+  const w = Number(parsed.weightKg);
+  const weightKg = w >= 25 && w <= 300 ? Math.round(w * 10) / 10 : 0;
+  return { items, waterMl, weightKg, note: typeof parsed.note === 'string' ? parsed.note : undefined };
 }
 
 // ---------- Handler ----------

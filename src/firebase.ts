@@ -1,10 +1,5 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp, getApps, getApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// Firebase web uygulaması ayarları (gizli değildir; erişim Firestore kurallarıyla korunur)
 // iPhone ana ekran uygulamasında Google girişi yönlendirme ile yapılır. Yönlendirmenin uygulamanın içinde
 // kalması için giriş sayfası sitenin kendi adresinden sunulur (/__/auth → vercel.json ile firebaseapp.com'a aktarılır).
 const isStandalone = typeof window !== 'undefined' && (

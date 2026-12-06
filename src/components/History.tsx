@@ -205,8 +205,15 @@ export default function History() {
             </div>
           ))
         ) : (
-          <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200">
-            <p className="text-slate-400 font-semibold text-sm">Henüz kayıtlı sağlık verisi bulunmuyor.</p>
+          <div className="text-center py-14 px-6 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-200 dark:border-slate-700">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 flex items-center justify-center mb-3">
+              <Calendar className="w-6 h-6" />
+            </div>
+            <p className="font-display font-black text-slate-900 dark:text-white">Henüz ölçüm yok</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Kilo ve boyunu girdiğinde ölçümlerin burada tarih sırasıyla listelenir.</p>
+            <button onClick={() => navigate('/add')} className="mt-4 px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-black">
+              İlk ölçümünü ekle
+            </button>
           </div>
         )}
       </div>
