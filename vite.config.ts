@@ -52,6 +52,8 @@ export default defineConfig(({mode}) => {
               options: { cacheName: 'google-fonts' },
             },
           ],
+          // Hatırlatma bildirimlerini gösteren kod (public/push-sw.js)
+          importScripts: ['/push-sw.js'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
           maximumFileSizeToCacheInBytes: 5000000

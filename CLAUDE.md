@@ -21,6 +21,16 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   açıklama yazılmadığında öğrenilir/uygulanır (`learnPortions`). Fotoğrafla eklenen öğün `MealEntry.source = 'photo'`. İstemci tarafı: `src/services/aiService.ts`.
 - `npm run dev` `/api` fonksiyonlarını çalıştırmaz; AI'yi yerelde denemek için `npx vercel dev`.
 
+## Hatırlatma bildirimleri (Web Push)
+- Ayarlar sayfası (`/settings`, `src/components/Settings.tsx`) → `settings/RemindersCard`: ilaç / takviye / su hatırlatmaları.
+- İstemci `src/lib/reminders.ts`; ayar + cihaz abonelikleri `users/{uid}/push/config` (`subs.{id}`, `med`, `sup`, `water`, `sent`).
+- Sunucu `api/push.ts`: `GET` → `{enabled, publicKey}`; `POST {action:'test'}` (Firebase ID token) deneme; `GET ?cron=1` (Bearer `CRON_SECRET`)
+  zamanı gelenleri gönderir. O gün işaretlenmişse (ilaç/takviye) ya da su hedefin gerisinde değilse bildirim gitmez.
+- Zamanlayıcı: `.github/workflows/hatirlatma.yml` her 15 dk (depo herkese açık → ücretsiz). Repo gizli `CRON_SECRET` tanımlı.
+- Vercel ortam değişkenleri: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `FIREBASE_SERVICE_ACCOUNT` (hizmet hesabı JSON), `CRON_SECRET`.
+  Eksikse `enabled:false`, kart "sunucu kurulmadı" der. Bildirim gösterme kodu `public/push-sw.js` (Workbox `importScripts`).
+- iPhone'da yalnızca ana ekrana eklenmiş uygulamada çalışır (iOS 16.4+).
+
 ## Veri yolları (Firestore)
 `users/{uid}/profiles/{profileId}/` altında: `records`, `water/{date}`, `workouts`, `routines`, `notes`,
 `supplements/{date}`, `medicationConfig`, `medicationLogs/{date}`, `supplementSettings/**`.
