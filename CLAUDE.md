@@ -16,9 +16,12 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
 - Ortam değişkenleri (Vercel): `ANTHROPIC_API_KEY` (zorunlu), `CLAUDE_MODEL`, `ALLOWED_ORIGINS` (isteğe bağlı).
 - Anahtar Vercel'de tanımlı (kullanıcı 5 $ kredi yükledi, otomatik yükleme kapalı). Anahtar yoksa `GET /api/ai` → `{enabled:false}`,
   Fotoğraf sekmesi gizlenir, Analizler yerel yedek analizi gösterir.
-- Görevler: `health-analysis`, `food-photo` (fotoğraf + isteğe bağlı açıklama; model önce referans nesnelerle gram hesaplar).
+- Görevler: `health-analysis`, `food-text`, `food-photo` (fotoğraf + isteğe bağlı açıklama; model önce referans nesnelerle gram hesaplar).
   Kişisel porsiyon hafızası `NutritionSettings.portionMemory` (foodId → katsayı); yalnızca kase/tabak gibi hacimli porsiyonlarda,
-  açıklama yazılmadığında öğrenilir/uygulanır (`learnPortions`). Fotoğrafla eklenen öğün `MealEntry.source = 'photo'`. İstemci tarafı: `src/services/aiService.ts`.
+  açıklama yazılmadığında öğrenilir/uygulanır (`learnPortions`). Fotoğrafla eklenen öğün `MealEntry.source = 'photo'`.
+- **Sesle ekle** (`food-text`): Beslenme sayfasındaki "Sesle ekle" kısayolu / besin ekleme sayfasının "Sesle" sekmesi (`nutrition/VoiceTab.tsx`).
+  Tarayıcının konuşma tanıma özelliği (`webkitSpeechRecognition`, `tr-TR`) metne çevirir; yoksa klavye mikrofonuyla yazdırılır. Sunucu metni
+  kalemlere + öğüne ("kahvaltıda…") + sade su ml'sine ayırır; su günün suyuna eklenir. Kayıt `source = 'voice'`. Kontrol listesi fotoğrafla ortak: `nutrition/FoodReview.tsx`. İstemci tarafı: `src/services/aiService.ts`.
 - `npm run dev` `/api` fonksiyonlarını çalıştırmaz; AI'yi yerelde denemek için `npx vercel dev`.
 
 ## Hatırlatma bildirimleri (Web Push)

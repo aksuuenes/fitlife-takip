@@ -108,7 +108,7 @@ export interface MealEntry {
   fat: number;
   /** Şeker (g); eski kayıtlarda yok */
   sugar?: number;
-  /** 'photo' = fotoğraftan tahmin edildi */
-  source?: 'photo';
+  /** 'photo' = fotoğraftan, 'voice' = sesle anlatılandan tahmin edildi */
+  source?: 'photo' | 'voice';
   createdAt: string;
 }

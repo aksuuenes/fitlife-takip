@@ -91,6 +91,15 @@ export async function analyzeFoodPhoto(
 }
 
 // Fotoğrafı en uzun kenarı maxSize olacak şekilde küçültüp JPEG base64'e çevirir.
+/** Sesle/yazıyla anlatılan yemekleri besin kalemlerine çevirir. */
+export async function analyzeFoodText(
+  text: string,
+  meal: string,
+  catalog: string[],
+): Promise<{ items: (PhotoFoodItem & { meal?: string })[]; waterMl: number; note?: string }> {
+  return postAI({ task: 'food-text', text: text.trim(), meal, hour: new Date().getHours(), catalog });
+}
+
 export function resizeImage(file: File, maxSize = 1024, quality = 0.8): Promise<{ data: string; mediaType: string; preview: string }> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
