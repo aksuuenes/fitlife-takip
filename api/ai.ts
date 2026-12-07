@@ -107,7 +107,7 @@ async function foodPhoto(body: any) {
   // İstemci veritabanındaki besinleri "id|ad|porsiyon" satırları olarak yollar.
   const description = String(body.description || '').trim().slice(0, 300);
   const catalog = Array.isArray(body.catalog)
-    ? body.catalog.slice(0, 300).map((s: unknown) => String(s).slice(0, 120)).join('\n')
+    ? body.catalog.slice(0, 700).map((s: unknown) => String(s).slice(0, 120)).join('\n')
     : '';
 
   const system = `Sen yemek fotoğraflarından besin değeri tahmin eden bir beslenme uzmanısın. Türk mutfağını çok iyi tanırsın.
@@ -161,7 +161,7 @@ async function foodText(body: any) {
   const meal = MEAL_TYPES.includes(body.meal) ? body.meal : 'snack';
   const hour = Number.isFinite(Number(body.hour)) ? Number(body.hour) : 12;
   const catalog = Array.isArray(body.catalog)
-    ? body.catalog.slice(0, 300).map((s: unknown) => String(s).slice(0, 120)).join('\n')
+    ? body.catalog.slice(0, 700).map((s: unknown) => String(s).slice(0, 120)).join('\n')
     : '';
 
   const system = `Sen Türk mutfağını çok iyi bilen bir beslenme uzmanısın. Kullanıcının sesle anlattığı (konuşmadan yazıya çevrilmiş,
