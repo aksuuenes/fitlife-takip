@@ -3,6 +3,8 @@
 // Türk süt ürünleri/sucuk market etiket ortalamalarından; ev yemekleri standart tariflerin malzeme
 // gramajlarından (aynı USDA değerleriyle) hesaplanmıştır. Karbonhidrat = toplam karbonhidrat (lif dahil).
 // Ev yemekleri tarifteki yağ miktarına göre ±%15 değişebilir.
+import { EXTRA_FOODS } from './foodsExtra';
+
 export type FoodUnit = 'adet' | 'dilim' | 'bardak' | 'fincan' | 'kutu' | 'kaşık' | 'kase' | 'tabak' | 'avuç' | 'porsiyon';
 
 export interface FoodItem {
@@ -30,7 +32,8 @@ export type FoodCategory =
   | 'sebze-salata'
   | 'atistirmalik'
   | 'tatli'
-  | 'icecek';
+  | 'icecek'
+  | 'yag-sos';
 
 export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   'kahvaltilik': 'Kahvaltılık',
@@ -45,6 +48,7 @@ export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   'atistirmalik': 'Atıştırmalık',
   'tatli': 'Tatlı',
   'icecek': 'İçecek',
+  'yag-sos': 'Yağ & Sos',
 };
 
 const f = (
@@ -170,7 +174,7 @@ export function portionAmount(portion: string): { value: number; unit: 'g' | 'ml
   return { value: matches.reduce((sum, m) => sum + Number(m[1].replace(',', '.')), 0), unit };
 }
 
-export const TURKISH_FOODS: FoodItem[] = [
+const BASE_FOODS: FoodItem[] = [
   // Kahvaltılık
   f('yumurta-haslanmis', 'Haşlanmış yumurta', '1 adet (50 g)', 78, 6.3, 0.6, 5.3, 'kahvaltilik', 'adet'),
   f('menemen', 'Menemen', '1 porsiyon (2 yumurta, ≈250 g)', 260, 14, 9, 19, 'kahvaltilik'),
@@ -281,6 +285,8 @@ export const TURKISH_FOODS: FoodItem[] = [
   f('kola', 'Kola', '1 kutu (330 ml)', 139, 0, 35, 0, 'icecek', 'kutu'),
 ];
 
+export const TURKISH_FOODS: FoodItem[] = [...BASE_FOODS, ...EXTRA_FOODS];
+
 const normalize = (s: string) =>
   s.toLocaleLowerCase('tr-TR')
     .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u')
@@ -289,10 +295,20 @@ const normalize = (s: string) =>
 export function searchFoods(query: string, limit = 30): FoodItem[] {
   const q = normalize(query.trim());
   if (!q) return TURKISH_FOODS.slice(0, limit);
+  // "fıstık" → "Antep fıstığı" gibi ünsüz yumuşamasını yakalamak için son harfsiz kökü de dene.
+  const stem = q.length >= 4 && /[kptc]$/.test(q) ? q.slice(0, -1) : null;
+  const score = (name: string) => {
+    const i = name.indexOf(q);
+    if (i !== -1) return i;
+    const j = stem ? name.indexOf(stem) : -1;
+    return j === -1 ? -1 : 1000 + j;
+  };
   return TURKISH_FOODS
-    .filter(food => normalize(food.name).includes(q))
-    .sort((a, b) => normalize(a.name).indexOf(q) - normalize(b.name).indexOf(q))
-    .slice(0, limit);
+    .map(food => ({ food, s: score(normalize(food.name)) }))
+    .filter(r => r.s !== -1)
+    .sort((a, b) => a.s - b.s)
+    .slice(0, limit)
+    .map(r => r.food);
 }
 
 /** Şeker alanı eklenmeden önce kaydedilmiş öğünlerde şekeri besin listesinden tamamlar. */

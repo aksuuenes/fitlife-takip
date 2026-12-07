@@ -65,7 +65,7 @@ Kullanıcı siteyi çoğunlukla **iPhone'da ana ekran uygulaması (PWA)** olarak
   tahmini (`weightSlope`, `adaptiveTdee`). Veri: `useNutritionRange(dates)` (gün başına öğün + su okuması).
 - `src/lib/barcode.ts` — Open Food Facts (ücretsiz, anahtarsız) barkod araması; tarama `@zxing/browser` ile, sekme açılınca
   lazy yüklenir. Ürünler `NutritionSettings.products` (barkod → 100 g değerleri) = "Ürünlerim".
-- `src/lib/turkishFoods.ts` — ~90 Türk yemeği; değerler **1 birim** içindir. `unit`: adet/dilim/bardak/… tam sayı adımlı,
+- `src/lib/turkishFoods.ts` — ~370 besin (temel liste + `foodsExtra.ts`); değerler **1 birim** içindir. `unit`: adet/dilim/bardak/… tam sayı adımlı,
   kase/tabak/porsiyon/avuç yarım adımlı (`unitStep`, `servingsText`)
 - **Öğün birleştirme:** `mergeEntries` (`src/lib/nutrition.ts`) aynı öğündeki aynı besini tek kayıtta toplar (anahtar: öğün + `foodId` + porsiyon;
   kimliksiz/elle girilenler birleşmez). Barkodlu ürünlerde `foodId = barcode:{kod}`, gramlar toplanır. Kayıt dokununca/kalemle `EntryEditor` (miktar, öğün, kcal) açılır.
