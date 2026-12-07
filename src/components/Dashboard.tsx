@@ -94,8 +94,9 @@ export default function Dashboard() {
       : 0;
   }, [records]);
 
-  const activeHeight = React.useMemo(() => currentProfile?.initialHeight || latestRecord?.height || profile?.initialHeight, [currentProfile, latestRecord, profile]);
-  const activeWeight = React.useMemo(() => currentProfile?.initialWeight || latestRecord?.weight || profile?.initialWeight, [currentProfile, latestRecord, profile]);
+  // Son ölçüm önceliklidir; profil değerleri yalnızca hiç ölçüm yoksa kullanılır
+  const activeHeight = React.useMemo(() => latestRecord?.height || currentProfile?.initialHeight || profile?.initialHeight, [currentProfile, latestRecord, profile]);
+  const activeWeight = React.useMemo(() => latestRecord?.weight || currentProfile?.initialWeight || profile?.initialWeight, [currentProfile, latestRecord, profile]);
 
   const activeBmi = React.useMemo(() => {
     if (activeHeight && activeWeight) {
