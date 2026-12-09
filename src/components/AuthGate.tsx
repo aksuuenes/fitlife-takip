@@ -66,9 +66,9 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           setAuthLoading(false);
           return;
         }
-        await signUpWithEmail(authData.email, authData.password, authData.name);
+        await signUpWithEmail(authData.email.trim(), authData.password, authData.name.trim());
       } else {
-        await loginWithEmail(authData.email, authData.password);
+        await loginWithEmail(authData.email.trim(), authData.password);
       }
     } catch (error: any) {
       if (error.message.includes('operation-not-allowed')) {
@@ -98,7 +98,16 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
       } else if (error.message.includes('auth/invalid-credential') || error.message.includes('auth/wrong-password') || error.message.includes('auth/user-not-found')) {
         setAuthError('E-posta veya şifre hatalı. Daha önce kayıt olmadıysan aşağıdaki "Şimdi Kayıt Olun" ile önce hesap oluştur.');
       } else {
-        setAuthError(error.message || 'Giriş yapılırken bir hata oluştu.');
+        const code: string = error?.code || '';
+        const tr: Record<string, string> = {
+          'auth/email-already-in-use': 'Bu e-posta adresiyle zaten bir hesap var. Aşağıdan "Giriş Yapın"a geçip aynı şifreyle gir; şifreni hatırlamıyorsan "Şifremi Unuttum"u kullan.',
+          'auth/weak-password': 'Şifre en az 6 karakter olmalı.',
+          'auth/invalid-email': 'E-posta adresi geçerli görünmüyor. Boşluk ya da eksik harf olmadığını kontrol et.',
+          'auth/missing-password': 'Lütfen bir şifre yaz.',
+          'auth/network-request-failed': 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.',
+          'auth/too-many-requests': 'Çok fazla deneme yapıldı. Birkaç dakika bekleyip tekrar dene.',
+        };
+        setAuthError(tr[code] || (code ? `İşlem tamamlanamadı (${code}).` : error.message || 'Giriş yapılırken bir hata oluştu.'));
       }
     } finally {
       setAuthLoading(false);
