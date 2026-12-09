@@ -8,6 +8,9 @@ interface AuthGateProps {
   onEnterGuestMode: () => void;
 }
 
+/** Microsoft (Outlook) ile giriş: Azure + Firebase kurulumu bitince true yapılacak. */
+const MICROSOFT_LOGIN = false;
+
 export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
   const { login, signUpWithEmail, loginWithEmail, resetPassword } = useAuth();
   const [isSignUp, setIsSignUp] = useState(false);
@@ -25,6 +28,8 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           sessionStorage.removeItem('fitlife_auth_error');
           setAuthError(code === 'auth/account-exists-with-different-credential'
             ? 'Bu e-posta adresiyle daha önce başka bir yolla (Google ya da e-posta/şifre) kayıt olunmuş. Lütfen o yolla giriş yap.'
+            : code === 'auth/operation-not-allowed'
+            ? 'Bu giriş yöntemi henüz açılmadı. Outlook adresin ve bir şifreyle aşağıdan "Şimdi Kayıt Olun" ile kayıt olabilirsin.'
             : `Giriş tamamlanamadı (${code}). E-posta ve şifre ile girişi deneyebilirsin.`);
         }
       } catch { /* yoksay */ }
@@ -375,8 +380,8 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
                   <span>Google HESABI İLE BAĞLAN</span>
                 </button>
 
-                {/* Microsoft (Outlook / Hotmail) */}
-                <button 
+                {/* Microsoft (Outlook / Hotmail) — Firebase'de Microsoft sağlayıcısı kurulunca MICROSOFT_LOGIN = true yap */}
+                {MICROSOFT_LOGIN && <button 
                   type="button"
                   onClick={handleGoogleAuth('microsoft')}
                   disabled={authLoading}
@@ -384,7 +389,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
                 >
                   <svg viewBox="0 0 21 21" className="w-4 h-4" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>
                   <span>Outlook / Microsoft İLE BAĞLAN</span>
-                </button>
+                </button>}
 
                 {/* Continue as Guest option */}
                 <button 
