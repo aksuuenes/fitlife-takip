@@ -5,6 +5,7 @@ import {
   signInWithRedirect,
   getRedirectResult,
   GoogleAuthProvider, 
+  OAuthProvider,
   signOut, 
   onAuthStateChanged 
 } from 'firebase/auth';
@@ -20,7 +21,7 @@ interface AuthContextType {
   currentProfile: SubProfile | null;
   loading: boolean;
   profileLoadError: string | null;
-  login: () => Promise<void>;
+  login: (provider?: 'google' | 'microsoft') => Promise<void>;
   signUpWithEmail: (email: string, pass: string, name: string) => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -202,8 +203,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = async () => {
-    const provider = new GoogleAuthProvider();
+  const login = async (which: 'google' | 'microsoft' = 'google') => {
+    const provider = which === 'microsoft' ? new OAuthProvider('microsoft.com') : new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (window.navigator as any).standalone === true;
     // Ana ekran uygulamasında açılır pencere uygulamaya geri dönmüyor: yönlendirme kullan

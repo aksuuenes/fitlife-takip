@@ -23,7 +23,9 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
         const code = sessionStorage.getItem('fitlife_auth_error');
         if (code) {
           sessionStorage.removeItem('fitlife_auth_error');
-          setAuthError(`Google ile giriş tamamlanamadı (${code}). E-posta ve şifre ile girişi deneyebilirsin.`);
+          setAuthError(code === 'auth/account-exists-with-different-credential'
+            ? 'Bu e-posta adresiyle daha önce başka bir yolla (Google ya da e-posta/şifre) kayıt olunmuş. Lütfen o yolla giriş yap.'
+            : `Giriş tamamlanamadı (${code}). E-posta ve şifre ile girişi deneyebilirsin.`);
         }
       } catch { /* yoksay */ }
     };
@@ -103,14 +105,20 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
     }
   };
 
-  const handleGoogleAuth = async () => {
+  const handleGoogleAuth = (which: 'google' | 'microsoft' = 'google') => async () => {
     setAuthLoading(true);
     setAuthError('');
     try {
-      await login();
+      await login(which);
     } catch (error: any) {
       const errMessage = error.message || String(error);
-      if (errMessage.includes('auth/unauthorized-domain') || (error.code && error.code.includes('unauthorized-domain'))) {
+      if (error?.code === 'auth/operation-not-allowed') {
+        setAuthError(which === 'microsoft' ? 'Microsoft ile giriş henüz açılmadı. Şimdilik Outlook adresin ve bir şifreyle kayıt olabilirsin.' : 'Bu giriş yöntemi şu an kapalı.');
+      } else if (error?.code === 'auth/account-exists-with-different-credential') {
+        setAuthError('Bu e-posta adresiyle daha önce başka bir yolla (Google ya da e-posta/şifre) kayıt olunmuş. Lütfen o yolla giriş yap.');
+      } else if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') {
+        // kullanıcı vazgeçti
+      } else if (errMessage.includes('auth/unauthorized-domain') || (error.code && error.code.includes('unauthorized-domain'))) {
         setAuthError(
           <div className="space-y-3 text-left">
             <p className="font-bold text-red-600 dark:text-red-400">
@@ -144,7 +152,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           </div>
         );
       } else {
-        setAuthError(errMessage || 'Google ile giriş başarısız oldu.');
+        setAuthError(errMessage || 'Giriş başarısız oldu.');
       }
     } finally {
       setAuthLoading(false);
@@ -350,12 +358,23 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
                 {/* Google sign-in */}
                 <button 
                   type="button"
-                  onClick={handleGoogleAuth}
+                  onClick={handleGoogleAuth('google')}
                   disabled={authLoading}
                   className="w-full bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 py-3.5 px-6 rounded-2xl font-display font-black text-[10px] uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-900 transition-all flex items-center justify-center gap-2.5 shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <img src="https://www.google.com/favicon.ico" className="w-4 h-4" alt="Google" />
                   <span>Google HESABI İLE BAĞLAN</span>
+                </button>
+
+                {/* Microsoft (Outlook / Hotmail) */}
+                <button 
+                  type="button"
+                  onClick={handleGoogleAuth('microsoft')}
+                  disabled={authLoading}
+                  className="w-full bg-white dark:bg-slate-950 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 py-3.5 px-6 rounded-2xl font-display font-black text-[10px] uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-900 transition-all flex items-center justify-center gap-2.5 shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  <svg viewBox="0 0 21 21" className="w-4 h-4" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>
+                  <span>Outlook / Microsoft İLE BAĞLAN</span>
                 </button>
 
                 {/* Continue as Guest option */}
