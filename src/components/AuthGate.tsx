@@ -96,7 +96,7 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
           </div>
         );
       } else if (error.message.includes('auth/invalid-credential') || error.message.includes('auth/wrong-password') || error.message.includes('auth/user-not-found')) {
-        setAuthError('E-posta veya şifre hatalı. Lütfen bilgilerinizi kontrol edin.');
+        setAuthError('E-posta veya şifre hatalı. Daha önce kayıt olmadıysan aşağıdaki "Şimdi Kayıt Olun" ile önce hesap oluştur.');
       } else {
         setAuthError(error.message || 'Giriş yapılırken bir hata oluştu.');
       }
