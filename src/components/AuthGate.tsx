@@ -264,6 +264,22 @@ export default function AuthGate({ onEnterGuestMode }: AuthGateProps) {
               transition={{ duration: 0.25 }}
               className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 p-8 md:p-10 rounded-3xl shadow-xl shadow-slate-150/10 dark:shadow-none"
             >
+              {/* Giriş / Kayıt sekmeleri: hangi modda olunduğu net görünsün */}
+              <div role="tablist" className="grid grid-cols-2 gap-1 p-1 mb-6 rounded-2xl bg-slate-100 dark:bg-slate-950/50">
+                {([['login', 'Giriş yap'], ['signup', 'Kayıt ol']] as const).map(([k, label]) => {
+                  const active = (k === 'signup') === isSignUp;
+                  return (
+                    <button key={k} type="button" role="tab" aria-selected={active}
+                      onClick={() => { setIsSignUp(k === 'signup'); setAuthError(''); }}
+                      className={`py-2.5 rounded-xl text-sm font-bold transition-colors ${active ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500'}`}>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              {isSignUp && (
+                <p className="mb-4 text-xs text-slate-500 leading-relaxed">Herhangi bir e-posta adresiyle (Gmail, Outlook, Hotmail…) yeni hesap oluşturabilirsin. Şifre en az 6 karakter olmalı.</p>
+              )}
               <form onSubmit={handleAuth} className="space-y-4">
                 {isSignUp && (
                   <div className="space-y-1.5">
