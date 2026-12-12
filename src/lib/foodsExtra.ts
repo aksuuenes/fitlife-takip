@@ -20,6 +20,8 @@ export const EXTRA_FOODS: FoodItem[] = [
   x('pisi', 'Pişi', '1 adet (50 g)', 180, 3.5, 22, 8.5, 1, 'kahvaltilik', 'adet'),
   x('krep', 'Krep (sade)', '1 adet (≈60 g)', 140, 4, 17, 6, 3.5, 'kahvaltilik', 'adet'),
   x('pankek', 'Pankek', '1 adet (≈40 g)', 90, 2.5, 11, 4, 2.5, 'kahvaltilik', 'adet'),
+  // Enes'in tarifi: 3 yumurta + 125 g çikolata aromalı cream of rice + 150 ml tam yağlı süt + 1,5 yk ayçiçek yağı (tava)
+  x('tarif-cream-of-rice', 'Çikolatalı cream of rice pankek (tarifim)', '1 tarif, tamamı (3 yumurta, 125 g cream of rice, 150 ml süt, 1,5 yk yağ)', 946, 33, 106, 41, 9, 'kahvaltilik', 'porsiyon'),
   x('misir-gevregi', 'Mısır gevreği (sade)', '1 kase (30 g, sütsüz)', 113, 2.1, 25, 0.2, 2.9, 'kahvaltilik', 'kase'),
   x('granola', 'Granola', '1 kase (50 g, sütsüz)', 235, 6.7, 32, 10, 10, 'kahvaltilik', 'kase'),
   x('musli', 'Müsli', '1 kase (50 g, sütsüz)', 180, 5, 33, 3, 9, 'kahvaltilik', 'kase'),
