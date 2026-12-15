@@ -27,6 +27,7 @@ interface PushConfig {
   med?: { on?: boolean; times?: string[] };
   sup?: { on?: boolean; times?: string[] };
   water?: { on?: boolean; from?: string; to?: string; every?: number; goal?: number };
+  weigh?: { on?: boolean; time?: string; every?: number };
   sent?: Record<string, string>;
 }
 
@@ -150,7 +151,35 @@ export async function dueReminders(fs: Firestore, uid: string, cfg: PushConfig, 
       }
     }
   }
+
+  // Tartılma: son ölçümden bu yana "every" gün geçtiyse (ya da hiç ölçüm yoksa)
+  if (cfg.weigh?.on) {
+    const { time = '08:00', every = 7 } = cfg.weigh;
+    if (isDue(nowMin, time) && sent[`weigh@${time}`] !== day) {
+      marks[`weigh@${time}`] = day;
+      const snap = await fs.collection(`${base}/records`).orderBy('date', 'desc').limit(1).get();
+      const last = snap.docs[0]?.data() as { date?: string; weight?: number } | undefined;
+      const since = last?.date ? daysBetween(last.date, day, cfg.tz || 'Europe/Istanbul') : null;
+      if (since === null || since >= every) {
+        const kg = last?.weight ? ` (${String(last.weight).replace('.', ',')} kg)` : '';
+        notes.push({
+          title: 'Tartılma zamanı',
+          body: since === null
+            ? 'Henüz tartı kaydın yok. Sabah, kahvaltıdan önce tartılıp kaydet.'
+            : `Son tartılman ${since} gün önceydi${kg}. Kahvaltıdan önce tartılıp kaydet.`,
+          url: '/add',
+          tag: 'weigh',
+        });
+      }
+    }
+  }
   return { notes, marks };
+}
+
+/** ISO tarihten (UTC) verilen yerel güne kadar geçen tam gün sayısı. */
+export function daysBetween(iso: string, day: string, tz: string) {
+  const from = localNow(tz, new Date(iso)).day;
+  return Math.round((Date.parse(day) - Date.parse(from)) / 86400000);
 }
 
 async function runCron(res: Res) {
