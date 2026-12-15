@@ -198,7 +198,18 @@ export const firebaseService = {
       return snap.exists() ? (snap.data() as Partial<NutritionSettings>) : null;
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, path);
-      return null;
+      // Okunamadı: "belge yok" (null) ile karıştırılmasın, yoksa kaydedilen varsayılanlar hedefi siler
+      throw error;
+    }
+  },
+
+  /** Yalnızca verilen alanları yazar; belgedeki diğer alanlar (hedef, ürünler…) korunur. */
+  patchNutritionSettings: async (userId: string, profileId: string, patch: Partial<NutritionSettings>) => {
+    const path = `users/${userId}/profiles/${profileId}/supplementSettings/nutrition`;
+    try {
+      await withWriteTimeout(setDoc(doc(db, path), sanitizeData({ ...patch, updatedAt: new Date().toISOString() }), { merge: true }));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, path);
     }
   },
 

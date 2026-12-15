@@ -69,16 +69,21 @@ export function useNutritionSettings() {
   const [loaded, setLoaded] = useState(false);
   const ref = useRef(settings);
   ref.current = settings;
+  // Ayarlar yüklenene kadar yapılan değişiklikler bekler; yoksa varsayılanlar kaydedilip
+  // hedef kilo / elle kalori / ürünler silinir. true = belge okunabildi.
+  const loadRef = useRef<Promise<boolean>>(Promise.resolve(true));
 
   useEffect(() => {
     let cancelled = false;
     setLoaded(false);
-    (async () => {
+    loadRef.current = (async () => {
       let stored: Partial<NutritionSettings> | null = null;
+      let ok = true;
       try {
         if (user && activeProfileId) stored = await firebaseService.getNutritionSettings(user.uid, activeProfileId);
         else if (activeProfileId) stored = storageService.getNutritionSettings(activeProfileId);
       } catch (e) {
+        ok = false;
         console.error('Nutrition settings error:', e);
       }
       // Eski sürümde telefonda tutulan elle hedefi taşı
@@ -88,28 +93,36 @@ export function useNutritionSettings() {
         legacyKcal = v ? Number(v) : null;
       } catch { /* yoksay */ }
       if (!cancelled) {
-        setSettings({
+        const next = {
           ...DEFAULT_SETTINGS,
           ...(stored || {}),
           favorites: stored?.favorites || [],
           recents: stored?.recents || [],
           customKcal: stored?.customKcal ?? legacyKcal ?? null,
-        });
+        };
+        ref.current = next;
+        setSettings(next);
         setLoaded(true);
       }
+      return ok;
     })();
     return () => { cancelled = true; };
   }, [user, activeProfileId]);
 
   const update = useCallback((patch: Partial<NutritionSettings> | ((s: NutritionSettings) => Partial<NutritionSettings>)) => {
-    const prev = ref.current;
-    const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
-    ref.current = next;
-    setSettings(next);
     (async () => {
+      const ok = await loadRef.current;
+      const prev = ref.current;
+      const delta = typeof patch === 'function' ? patch(prev) : patch;
+      const next = { ...prev, ...delta };
+      ref.current = next;
+      setSettings(next);
       try {
-        if (user && activeProfileId) await firebaseService.saveNutritionSettings(user.uid, activeProfileId, next);
-        else if (activeProfileId) storageService.saveNutritionSettings(next, activeProfileId);
+        if (user && activeProfileId) {
+          // Okunamadıysa tüm belgeyi ezme, yalnızca değişen alanları yaz
+          if (ok) await firebaseService.saveNutritionSettings(user.uid, activeProfileId, next);
+          else await firebaseService.patchNutritionSettings(user.uid, activeProfileId, delta);
+        } else if (activeProfileId) storageService.saveNutritionSettings(next, activeProfileId);
         localStorage.removeItem(`fitlife_kcal_goal_${activeProfileId || 'local'}`);
       } catch (e) {
         console.error('Nutrition settings save error:', e);
