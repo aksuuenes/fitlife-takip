@@ -33,7 +33,8 @@ export type FoodCategory =
   | 'atistirmalik'
   | 'tatli'
   | 'icecek'
-  | 'yag-sos';
+  | 'yag-sos'
+  | 'spor';
 
 export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   'kahvaltilik': 'Kahvaltılık',
@@ -49,6 +50,7 @@ export const FOOD_CATEGORY_LABELS: Record<FoodCategory, string> = {
   'tatli': 'Tatlı',
   'icecek': 'İçecek',
   'yag-sos': 'Yağ & Sos',
+  'spor': 'Spor & Takviye',
 };
 
 const f = (
@@ -265,7 +267,7 @@ const BASE_FOODS: FoodItem[] = [
   f('badem', 'Badem', '1 avuç (10 adet, 12 g)', 69, 2.5, 2.6, 6, 'atistirmalik', 'avuç'),
   f('findik', 'Fındık', '1 avuç (10 adet, 14 g)', 88, 2.1, 2.3, 8.5, 'atistirmalik', 'avuç'),
   f('leblebi', 'Leblebi', '1 avuç (30 g)', 115, 6.3, 17, 1.8, 'atistirmalik', 'avuç'),
-  f('protein-bar', 'Protein bar', '1 adet (60 g)', 220, 20, 22, 7, 'atistirmalik', 'adet'),
+  f('protein-bar', 'Protein bar', '1 adet (60 g)', 220, 20, 22, 7, 'spor', 'adet'),
   f('cips', 'Cips', '1 küçük paket (40 g)', 214, 2.8, 21, 13.9, 'atistirmalik'),
 
   // Tatlı
