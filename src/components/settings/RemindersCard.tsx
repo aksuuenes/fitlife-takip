@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, BellOff, Droplet, Loader2, Pill, Plus, Send, Sparkles, X } from 'lucide-react';
+import { Bell, BellOff, Droplet, Loader2, Pill, Plus, Scale, Send, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useBodyStats } from '../../hooks/useNutrition';
 import { waterGoalFor } from '../../lib/summaries';
@@ -190,6 +190,17 @@ export default function RemindersCard() {
               <select value={cfg.water.every} className={timeInput} onChange={e => update({ ...cfg, water: { ...cfg.water, every: Number(e.target.value) } })}>
                 {[1, 2, 3, 4].map(h => <option key={h} value={h}>{h} saatte bir</option>)}
               </select>
+            </div>
+          </Row>
+          <Row icon={<Scale className="w-5 h-5" />} color="bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600"
+            title="Tartılma" desc={`Son tartıdan ${cfg.weigh.every} gün geçince hatırlatır`} on={cfg.weigh.on}
+            onToggle={on => update({ ...cfg, weigh: { ...cfg.weigh, on } })}>
+            <div className="flex flex-wrap items-center gap-2 mt-3 text-xs font-bold text-slate-500">
+              <select value={cfg.weigh.every} className={timeInput} onChange={e => update({ ...cfg, weigh: { ...cfg.weigh, every: Number(e.target.value) } })}>
+                {[3, 7, 14].map(d => <option key={d} value={d}>{d === 7 ? 'Haftada bir' : d === 14 ? 'İki haftada bir' : `${d} günde bir`}</option>)}
+              </select>
+              <span>saat</span>
+              <input type="time" value={cfg.weigh.time} className={timeInput} onChange={e => update({ ...cfg, weigh: { ...cfg.weigh, time: e.target.value } })} />
             </div>
           </Row>
         </div>

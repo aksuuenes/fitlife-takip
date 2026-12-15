@@ -10,6 +10,8 @@ export interface ReminderConfig {
   med: { on: boolean; times: string[] };
   sup: { on: boolean; times: string[] };
   water: { on: boolean; from: string; to: string; every: number; goal?: number };
+  /** Tartılma: son tartıdan "every" gün geçtiyse "time"da hatırlatır */
+  weigh: { on: boolean; time: string; every: number };
   subs?: Record<string, { endpoint: string; device?: string; at?: string }>;
 }
 
@@ -17,6 +19,7 @@ export const DEFAULT_REMINDERS: ReminderConfig = {
   med: { on: false, times: ['09:00', '21:00'] },
   sup: { on: false, times: ['10:00'] },
   water: { on: false, from: '10:00', to: '22:00', every: 2 },
+  weigh: { on: false, time: '08:00', every: 7 },
 };
 
 const ref = (uid: string) => doc(db, 'users', uid, 'push', 'config');
@@ -80,6 +83,7 @@ export async function loadReminders(uid: string): Promise<ReminderConfig> {
     med: { ...DEFAULT_REMINDERS.med, ...(d.med || {}) },
     sup: { ...DEFAULT_REMINDERS.sup, ...(d.sup || {}) },
     water: { ...DEFAULT_REMINDERS.water, ...(d.water || {}) },
+    weigh: { ...DEFAULT_REMINDERS.weigh, ...(d.weigh || {}) },
   };
 }
 
@@ -92,6 +96,7 @@ export async function saveReminders(uid: string, profileId: string, cfg: Reminde
     med: { on: cfg.med.on, times: sortT(cfg.med.times) },
     sup: { on: cfg.sup.on, times: sortT(cfg.sup.times) },
     water: { on: cfg.water.on, from: cfg.water.from, to: cfg.water.to, every: cfg.water.every, goal: cfg.water.goal || 2500 },
+    weigh: { on: cfg.weigh.on, time: /^\d{2}:\d{2}$/.test(cfg.weigh.time) ? cfg.weigh.time : '08:00', every: Math.max(1, Math.round(cfg.weigh.every || 7)) },
   }, { merge: true });
 }
 
