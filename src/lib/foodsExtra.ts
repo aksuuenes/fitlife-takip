@@ -248,7 +248,12 @@ export const EXTRA_FOODS: FoodItem[] = [
   x('pop-kek', 'Paketli kek', '1 adet (≈45 g)', 190, 2.5, 24, 9.5, 14, 'atistirmalik', 'adet'),
   x('granola-bar', 'Granola bar', '1 adet (25 g)', 115, 2, 16, 5, 7, 'atistirmalik', 'adet'),
   x('jelibon', 'Jelibon', '10 adet (30 g)', 100, 2, 23, 0, 16, 'atistirmalik'),
-  x('protein-tozu', 'Protein tozu (suyla)', '1 ölçek (30 g)', 120, 24, 3, 1.5, 1.5, 'atistirmalik'),
+
+  // Spor & Takviye
+  x('protein-tozu', 'Protein tozu (suyla)', '1 ölçek (30 g)', 120, 24, 3, 1.5, 1.5, 'spor'),
+  // Protein Ocean sade fıstık ezmesi: 100 g'da 554 kcal, 27,8 g protein, 28,7 g karbonhidrat, 39,6 g yağ, 3,3 g şeker
+  x('po-fistik-ezmesi', 'Protein Ocean fıstık ezmesi (sade)', '1 yemek kaşığı (16 g)', 89, 4.4, 4.6, 6.3, 0.5, 'spor', 'kaşık'),
+  x('kreatin', 'Kreatin', '1 ölçek (5 g)', 0, 0, 0, 0, 0, 'spor'),
 
   // Tatlı
   x('bitter-cikolata', 'Bitter çikolata (%70)', 'Çeyrek tablet (25 g)', 150, 2, 11.5, 10.7, 6, 'tatli'),
