@@ -255,6 +255,8 @@ export const EXTRA_FOODS: FoodItem[] = [
   x('protein-tozu', 'Protein tozu (suyla)', '1 ölçek (30 g)', 120, 24, 3, 1.5, 1.5, 'spor'),
   // Protein Ocean sade fıstık ezmesi: 100 g'da 554 kcal, 27,8 g protein, 28,7 g karbonhidrat, 39,6 g yağ, 3,3 g şeker
   x('po-fistik-ezmesi', 'Protein Ocean fıstık ezmesi (sade)', '1 yemek kaşığı (16 g)', 89, 4.4, 4.6, 6.3, 0.5, 'spor', 'kaşık'),
+  // Protein Ocean whey etiketi: 100 g'da 340 kcal, 75 g protein, 6,8 g karbonhidrat, 1,3 g yağ, 6,1 g şeker; 1 ölçek = 25 g
+  x('po-protein-tozu', 'Protein Ocean protein tozu (whey)', '1 ölçek (25 g, suyla)', 85, 19, 1.7, 0.3, 1.5, 'spor'),
   x('kreatin', 'Kreatin', '1 ölçek (5 g)', 0, 0, 0, 0, 0, 'spor'),
 
   // Tatlı
