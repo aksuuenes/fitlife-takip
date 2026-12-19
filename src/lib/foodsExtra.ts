@@ -20,8 +20,10 @@ export const EXTRA_FOODS: FoodItem[] = [
   x('pisi', 'Pişi', '1 adet (50 g)', 180, 3.5, 22, 8.5, 1, 'kahvaltilik', 'adet'),
   x('krep', 'Krep (sade)', '1 adet (≈60 g)', 140, 4, 17, 6, 3.5, 'kahvaltilik', 'adet'),
   x('pankek', 'Pankek', '1 adet (≈40 g)', 90, 2.5, 11, 4, 2.5, 'kahvaltilik', 'adet'),
-  // Enes'in tarifi: 3 yumurta + 125 g çikolata aromalı cream of rice + 150 ml tam yağlı süt + 1,5 yk ayçiçek yağı (tava)
-  x('tarif-cream-of-rice', 'Çikolatalı cream of rice pankek (tarifim)', '1 tarif, tamamı (3 yumurta, 125 g cream of rice, 150 ml süt, 1,5 yk yağ)', 946, 33, 106, 41, 9, 'kahvaltilik', 'porsiyon'),
+  // Enes'in tarifi: 3 yumurta + 100 g çikolata aromalı cream of rice + 25 g Protein Ocean protein tozu + 150 ml tam yağlı süt + 1,5 yk ayçiçek yağı (tava)
+  // (eskiden 125 g cream of rice: 946 kcal / 33 P / 106 K / 41 Y / 9 Ş; 25 g CoR ≈ 92 kcal / 1,8 P / 19,6 K çıkarıldı,
+  //  Protein Ocean etiketi 1 ölçek 25 g: 85 kcal / 19 P / 1,7 K / 0,3 Y / 1,5 Ş eklendi)
+  x('tarif-cream-of-rice', 'Çikolatalı cream of rice pankek (tarifim)', '1 tarif, tamamı (3 yumurta, 100 g cream of rice, 25 g protein tozu, 150 ml süt, 1,5 yk yağ)', 939, 50, 88, 41, 10, 'kahvaltilik', 'porsiyon'),
   x('misir-gevregi', 'Mısır gevreği (sade)', '1 kase (30 g, sütsüz)', 113, 2.1, 25, 0.2, 2.9, 'kahvaltilik', 'kase'),
   x('granola', 'Granola', '1 kase (50 g, sütsüz)', 235, 6.7, 32, 10, 10, 'kahvaltilik', 'kase'),
   x('musli', 'Müsli', '1 kase (50 g, sütsüz)', 180, 5, 33, 3, 9, 'kahvaltilik', 'kase'),
@@ -253,6 +255,8 @@ export const EXTRA_FOODS: FoodItem[] = [
   x('protein-tozu', 'Protein tozu (suyla)', '1 ölçek (30 g)', 120, 24, 3, 1.5, 1.5, 'spor'),
   // Protein Ocean sade fıstık ezmesi: 100 g'da 554 kcal, 27,8 g protein, 28,7 g karbonhidrat, 39,6 g yağ, 3,3 g şeker
   x('po-fistik-ezmesi', 'Protein Ocean fıstık ezmesi (sade)', '1 yemek kaşığı (16 g)', 89, 4.4, 4.6, 6.3, 0.5, 'spor', 'kaşık'),
+  // Protein Ocean whey etiketi: 100 g'da 340 kcal, 75 g protein, 6,8 g karbonhidrat, 1,3 g yağ, 6,1 g şeker; 1 ölçek = 25 g
+  x('po-protein-tozu', 'Protein Ocean protein tozu (whey)', '1 ölçek (25 g, suyla)', 85, 19, 1.7, 0.3, 1.5, 'spor'),
   x('kreatin', 'Kreatin', '1 ölçek (5 g)', 0, 0, 0, 0, 0, 'spor'),
 
   // Tatlı
